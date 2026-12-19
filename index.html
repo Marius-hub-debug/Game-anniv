@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arène des potes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🏆%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+/* Thème commun aux 3 pages (accueil, arène, admin) */
+:root{--bg:#120d26;--fg:#f4f1ff;--card:rgba(255,255,255,.07);--mut:#b3aad8;--acc:#ff4d8d;--ln:rgba(255,255,255,.14);--ok:#2f9e44;--ko:#e03131;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.4 "Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(1000px 600px at 5% -10%,rgba(124,77,255,.35),transparent),radial-gradient(800px 500px at 100% 0,rgba(255,77,141,.25),transparent),var(--bg);background-attachment:fixed}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln);position:sticky;top:env(safe-area-inset-top,0px);background:rgba(18,13,38,.8);backdrop-filter:blur(8px);z-index:5}
+header b{font-family:"Bungee",system-ui,sans-serif;font-size:18px;background:linear-gradient(90deg,#ff4d8d,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+main{max-width:560px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+h1,h2{margin:0 0 8px}
+h2{font-size:15px;color:var(--mut);font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mut{color:var(--mut)}
+input,button,select{font:inherit;border-radius:10px;border:1px solid var(--ln);padding:12px 14px}
+input{width:100%;background:var(--bg);color:var(--fg);margin-bottom:10px}
+input:focus{outline:2px solid rgba(255,77,141,.6);outline-offset:1px}
+button{width:100%;margin-top:8px;border:0;color:#fff;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#ff4d8d,#ff8a3d);box-shadow:0 4px 14px rgba(255,77,141,.35);transition:transform .1s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.g{background:transparent;box-shadow:none;color:var(--fg);border:1px solid var(--ln)}
+button.sm{width:auto;margin:0;padding:6px 12px}
+a{color:var(--acc)}
+.err{color:#ff8787;min-height:1.2em;margin:6px 0 0}
+.ok{color:#69db7c}
+select{width:100%;font:inherit;border-radius:10px;border:1px solid var(--ln);padding:10px 12px;background:var(--bg);color:var(--fg)}
+/* Ambiance Disco (modificateur) */
+body.disco::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;opacity:.28;
+  background:conic-gradient(from 0deg,#ff4d8d,#ffb347,#51cf66,#4dabf7,#845ef7,#ff4d8d);animation:discoSpin 9s linear infinite;filter:blur(60px)}
+@keyframes discoSpin{to{transform:rotate(360deg)}}
+
+/* Page d'accueil */
+.home{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.hero{width:100%;max-width:420px;text-align:center}
+.hero .logo{font-size:64px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 6px 20px rgba(255,77,141,.5))}
+.hero h1{font-family:"Bungee",system-ui,sans-serif;font-size:34px;line-height:1.1;background:linear-gradient(90deg,#ff4d8d,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+.hero p.sub{color:var(--mut);margin:0 0 18px}
+.hero .card{text-align:left}
+.hero label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.hero input{font-size:20px;text-align:center}
+.hero .back{display:block;text-align:center;margin-top:10px;color:var(--mut);font-size:14px;cursor:pointer;text-decoration:underline}
+.hero .rules{margin:16px 0 0;color:var(--mut);font-size:13px}
+
+/* Page arène */
+#tm{font-variant-numeric:tabular-nums;color:var(--mut)}
+#sc{font-weight:700;color:var(--acc)}
+#who{font-weight:600}
+#chg{font-size:13px;color:var(--mut);cursor:pointer;text-decoration:underline;white-space:nowrap}
+#box{display:flex;justify-content:center;margin:10px 0}
+#box iframe{width:100%;height:62vh;min-height:360px;border:0;border-radius:10px;background:#000}
+#st{text-align:center;color:var(--mut);font-size:14px;min-height:22px}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;padding:8px 6px;border-radius:8px;align-items:center}
+li.me{background:linear-gradient(90deg,rgba(255,77,141,.28),transparent);font-weight:700}
+li .n{width:26px;color:var(--mut);font-size:18px}
+li .nm{flex:1}
+li small{color:var(--mut);font-weight:400}
+li .p{font-weight:700}
+details{margin-top:10px;font-size:14px;color:var(--mut)}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#ov>div{background:#1d1738;border:1px solid var(--ln);padding:26px;border-radius:18px;text-align:center;max-width:340px;width:100%;box-shadow:0 0 60px rgba(255,77,141,.45);animation:pop .3s}
+@keyframes pop{from{transform:scale(.8);opacity:.0}}
+.big{font-size:44px;font-weight:800}
+.win{color:var(--ok)}.lose{color:var(--ko)}
+.cf{position:fixed;top:-30px;font-size:26px;z-index:20;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+/* Bannière d'arène (nom, thème, modificateurs) */
+#banner{display:grid;gap:6px;border-color:rgba(255,77,141,.5);background:linear-gradient(135deg,rgba(255,77,141,.18),rgba(124,77,255,.18))}
+#banner>b{font-family:"Bungee",system-ui,sans-serif;font-size:18px}
+#banner small{color:var(--mut);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:13px;background:rgba(255,255,255,.08)}
+#toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;background:linear-gradient(135deg,#ff4d8d,#ff8a3d);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:pop .3s;max-width:92vw;text-align:center}
+#slot{font-size:72px;line-height:1.1;min-height:84px}
+
+/* Panel admin */
+.adm-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}
+.adm-games label{display:flex;align-items:center;gap:6px;font-size:14px}
+.adm-games input{width:auto;margin:0}
+.adm-games .beta{font-size:10px;color:#ffd43b;border:1px solid #ffd43b;border-radius:6px;padding:0 4px}
+.adm-url{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.adm-url input{margin:0;font-size:14px;padding:8px 10px}
+.adm-url span{font-size:14px;white-space:nowrap}
+.adm-ply{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}
+.adm-ply .nm{flex:1}
+.adm-ply small{color:var(--mut)}
+.adm-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.adm-actions input{width:80px;margin:0}
+.adm-actions button{width:auto;margin:0}
+#flash{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1738;border:1px solid var(--ln);padding:10px 16px;border-radius:12px;z-index:9;max-width:90vw}
+#flash.bad{border-color:var(--ko)}
+.adm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adm-two label{display:block;font-size:13px;margin-bottom:4px}
+.adm-mods{display:grid;gap:6px}
+.adm-mods label.mod{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;cursor:pointer}
+.adm-mods label.mod input{width:auto;margin:4px 0 0}
+.adm-mods label.mod small{display:block;color:var(--mut);font-size:12px}
+.adm-mods label.mod:has(input:checked){border-color:var(--acc);background:rgba(255,77,141,.14)}
+.grp h3{margin:10px 0 6px;font-size:14px;color:var(--mut)}
+.adm-url button{white-space:nowrap}
+.adm-url{grid-template-columns:auto 1fr auto}
+@media (max-width:480px){.adm-url{grid-template-columns:1fr auto}.adm-url>span:first-child{grid-column:1/-1}}
+
+/* Canvas des jeux « maison » (Pong, Tron) */
+.cv{width:100%;max-width:340px;border-radius:10px;touch-action:none;background:#0b0b12;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 0 40px rgba(124,77,255,.4)}
+/* Conteneur générique des mini-jeux DOM */
+.gz{width:100%;max-width:380px;display:grid;gap:12px;text-align:center}
+.gz .big-msg{font-size:20px;font-weight:700;min-height:28px}
+.gz .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.gz .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4d8d,#ffb347);transition:width .15s}
+.gz .bar.op>i{background:linear-gradient(90deg,#4dabf7,#845ef7)}
+.gz .lbl{font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
+
+/* Grille commune des jeux de plateau */
+#bd{display:grid;width:100%;max-width:440px;border-radius:8px;overflow:hidden;user-select:none}
+.c{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:var(--fs,min(9vw,40px));cursor:pointer;position:relative;line-height:1}
+.c.l{background:#f0d9b5}.c.d{background:#b58863}.c.b{background:#1d4ed8}.c.o{background:#2f7d4f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.c.sel{box-shadow:inset 0 0 0 4px #fcc419}
+.c.tg::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(47,158,68,.7)}
+.pw{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000}.pb{color:#111;text-shadow:0 0 2px #fff}
+.r{color:#fa5252}.y{color:#fcc419}.e{color:rgba(0,0,0,.35)}.e0{color:transparent}
+
+.am .am-f{position:relative;height:320px;border-radius:16px;background:radial-gradient(circle at 50% 50%,#2a1f5c,#120d26);border:1px solid var(--ln);overflow:hidden;touch-action:manipulation;user-select:none}
+.am .am-f .big-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px}
+.am .am-c{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;display:flex;align-items:center;justify-content:center;font-size:44px;font-style:normal;cursor:crosshair;animation:amIn .12s}
+@keyframes amIn{from{transform:scale(.2)}}
+
+.rf{width:100%;max-width:340px;height:300px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 28px system-ui;text-align:center;padding:10px;touch-action:manipulation;user-select:none;cursor:pointer;background:#333}
+
+.cr-pad{height:300px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#7c4dff,#ff4d8d);color:#fff;user-select:none;touch-action:manipulation;cursor:pointer;box-shadow:0 8px 30px rgba(124,77,255,.4)}
+.cr-pad .cr-n{font:800 84px/1 system-ui}
+.cr-pad .cr-t{font-size:18px;opacity:.9}
+.cr-pad.cd{background:#333;cursor:default}
+.cr-pad:active{filter:brightness(1.15)}
+
+.ty .ty-txt{font:600 20px/1.6 ui-monospace,Menlo,Consolas,monospace;text-align:left;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--ln);word-break:break-word}
+.ty .ty-txt .ok{color:#51cf66}
+.ty .ty-txt .bad{color:#fff;background:#e03131;border-radius:3px}
+.ty .ty-txt .cur{border-bottom:3px solid var(--acc)}
+.ty .ty-in{margin:0;font-size:18px}
+
+.st .st-w{font:900 64px/1.1 system-ui;min-height:80px;letter-spacing:2px}
+.st .st-b{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.st .st-b button{margin:0;height:76px;border-radius:16px;box-shadow:none;border:3px solid rgba(255,255,255,.25)}
+
+.rps .rps-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rps .rps-btns button{margin:0;width:100%;font-size:46px;line-height:1;padding:16px 0;background:rgba(255,255,255,.08);box-shadow:none;border:2px solid var(--ln)}
+.rps .rps-btns button.on{border-color:var(--acc);background:rgba(255,77,141,.25)}
+.rps .rps-btns button:disabled{opacity:.55;cursor:default}
+
+.mn .mn-q{font:800 44px/1.2 system-ui;min-height:54px}
+.mn .mn-in{margin:0;font-size:28px;text-align:center}
+.mn.shake .mn-in{border-color:var(--ko);animation:shk .25s 2}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.qz .qz-q{font-size:20px;min-height:64px;display:flex;align-items:center;justify-content:center}
+.qz .qz-o{display:grid;gap:8px}
+.qz .qz-o button{margin:0;background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--ln);text-align:left}
+.qz .qz-o button.good{background:#2f9e44;border-color:#2f9e44}
+.qz .qz-o button.bad{background:#e03131;border-color:#e03131}
+
+.mm .mm-hist{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto}
+.mm .mm-row{display:flex;gap:6px;align-items:center;justify-content:center}
+.mm .mm-row i,.mm .mm-cur i{width:34px;height:34px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.25)}
+.mm .mm-row b{margin-left:10px;min-width:72px;text-align:left;letter-spacing:2px;font-size:16px}
+.mm .mm-cur{display:flex;gap:10px;justify-content:center;min-height:42px}
+.mm .mm-cur i{cursor:pointer;width:42px;height:42px;border-style:dashed}
+.mm .mm-pal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.mm .mm-pal button{margin:0;height:44px;padding:0;border-radius:50%;box-shadow:none;border:2px solid rgba(255,255,255,.3)}
+.mm .mm-ok{margin:0}
+
+.sm .sm-pads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sm .sm-pads button{margin:0;height:130px;border-radius:18px;background:var(--c);opacity:.45;box-shadow:none;border:3px solid rgba(255,255,255,.15);transition:opacity .08s,transform .08s}
+.sm .sm-pads button.on{opacity:1;transform:scale(1.04);box-shadow:0 0 30px var(--c)}
+.sm .sm-pads button:disabled{cursor:default}
+
+#bd .c.mh{background:#3730a3;color:rgba(255,255,255,.4);border:2px solid #0f0a2a}
+#bd .c.mu{background:#fff;border:2px solid #0f0a2a}
+#bd .c.mt0{background:rgba(255,146,43,.6);border:2px solid #0f0a2a}
+#bd .c.mt1{background:rgba(77,171,247,.6);border:2px solid #0f0a2a}
+
+#bd .c.gm{background:#d9a441;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35)}
+#bd .c.gm.lm{box-shadow:inset 0 0 0 3px #ff4d8d}
+
+#bd .c.nm{background:#241a4a;border:1px solid #0f0a2a}
+#bd .c.nmz{box-shadow:inset 0 0 0 2px #ffb347;background:#3a2a72}
+#bd .c.nmx{opacity:.45}
+
+</style>
+</head><body>
+<div id="view-home" hidden>
+<div class="home"><div class="hero">
+  <div class="logo">🏆</div>
+  <h1>Arène des potes</h1>
+  <p class="sub">Des duels en direct, des modificateurs de folie, un classement. Choisis ton pseudo pour entrer.</p>
+  <form class="card" id="f" autocomplete="off">
+    <label for="nm">Ton pseudo</label>
+    <input id="nm" name="nm" placeholder="Ex : Marius" maxlength="14" minlength="2" required autofocus autocapitalize="words" spellcheck="false">
+    <button type="submit" id="go">Rejoindre l’arène</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+  <a class="back" id="cont" hidden></a>
+  <p class="rules">Victoire +3 · Nul +1 · Défaite −1</p>
+</div></div>
+</div>
+<div id="view-arena" hidden>
+<header>
+  <b>🏆 Arène</b><span id="tm"></span><span id="sc"></span>
+  <span><span id="who"></span> · <a id="chg">changer</a></span>
+</header>
+<main>
+  <section class="card" id="banner" hidden></section>
+  <section class="card" id="lobby">
+    <h2>Arène</h2>
+    <p id="ls" style="margin:0 0 4px">Rejoins l’arène : tu es apparié automatiquement, partie après partie, sur un jeu tiré au hasard.</p>
+    <button id="jn">Rejoindre l’arène</button>
+    <p id="games" class="mut" style="font-size:13px;margin:10px 0 0"></p>
+  </section>
+  <section class="card" id="play" hidden>
+    <div class="row"><b id="gn"></b><span id="op" class="mut"></span></div>
+    <div id="box"></div><div id="st"></div>
+    <button id="dc" hidden>Partie finie : déclarer le résultat</button>
+    <button class="g" id="rs">Abandonner</button>
+  </section>
+  <section class="card"><h2><span class="live"></span>Classement en direct</h2><ol id="lb"></ol></section>
+</main>
+<div id="ov" hidden><div id="ovc"></div></div>
+<div id="toast" hidden></div>
+</div>
+<div id="view-admin" hidden>
+<header><b>🔧 Administration</b><a href="#home" class="mut" style="font-size:13px" id="ahome">← accueil</a></header>
+<main>
+  <!-- Rien du panel n'est affiché tant que la connexion n'est pas validée côté serveur -->
+  <section class="card" id="login">
+    <h2>Connexion administrateur</h2>
+    <form id="lf">
+      <input id="apn" placeholder="Pseudo admin" autocomplete="username" required>
+      <input id="apw" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
+      <button type="submit" id="alg">Connexion</button>
+      <p class="err" id="amsg" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="card"><div class="row"><span id="ainf" class="mut"></span><button class="g sm" id="alo">Déconnexion</button></div></section>
+
+    <section class="card"><h2>🚀 Lancer une nouvelle arène</h2>
+      <p id="astat" class="mut" style="margin:0 0 10px"></p>
+      <input id="anm" placeholder="Nom de l’arène (ex : Soirée anniv)" maxlength="40">
+      <div class="adm-actions" style="margin-bottom:10px"><label class="mut">Durée</label><input id="adur" type="number" value="30" min="5" max="240"><span class="mut">min</span></div>
+      <div class="adm-two"><div><label class="mut" for="ath">Thème</label><select id="ath"></select></div><div><label class="mut" for="afo">Jeu imposé</label><select id="afo"></select></div></div>
+      <h2 style="margin-top:12px">Modificateurs</h2><div id="amd" class="adm-mods"></div>
+      <div id="apre" class="adm-actions" style="margin:10px 0"><span class="mut">Préréglages :</span><button class="g sm" data-p="random">🎲 Surprise</button><button class="g sm" data-p="party">🎉 Soirée</button><button class="g sm" data-p="hard">😈 Difficile</button><button class="g sm" data-p="none">Aucun</button></div>
+      <button id="anw">🚀 Lancer l’arène (remet les scores à zéro)</button>
+      <div class="adm-actions" style="margin-top:8px"><button class="g" id="aplus">+5 min</button><button class="g" id="aend">Terminer maintenant</button></div>
+    </section>
+
+    <section class="card"><h2>Jeux actifs</h2><div id="agm"></div>
+      <p class="mut" style="font-size:12px;margin:8px 0 0">Les jeux « à tester » (embeds non vérifiés) sont désactivés tant que tu ne les as pas cochés.</p></section>
+    <section class="card"><h2>Jeux externes — URL d’embed</h2><div id="aurl"></div>
+      <p class="mut" style="font-size:12px;margin:0">👁 teste le jeu dans une iframe (comme chez les joueurs) · URL https uniquement · vide = URL par défaut. Si la zone reste blanche ou affiche une erreur, le site refuse l’iframe : laisse-le désactivé.</p></section>
+    <section class="card" id="pv" hidden><div class="row"><b id="pvn"></b><button class="g sm" id="pvx">Fermer</button></div>
+      <iframe id="pvf" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock" referrerpolicy="no-referrer" style="width:100%;height:60vh;border:0;border-radius:10px;background:#000;margin-top:8px"></iframe></section>
+    <section class="card"><h2>Joueurs</h2><div id="aply"></div></section>
+  </div>
+</main>
+<div id="flash" hidden></div>
+</div>
+<script>
+window.BUNDLE = true;
+/* ============================================================
+   Configuration — le seul fichier à toucher pour brancher Supabase
+   (Project Settings → API). La clé "anon" est publique par conception :
+   c'est le RLS côté Supabase qui protège les données (voir supabase/).
+   ============================================================ */
+window.CFG = {
+  SUPABASE_URL: "https://zsoqobkxoqqtuyhsfdpg.supabase.co",
+  SUPABASE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpzb3FvYmt4b3FxdHV5aHNmZHBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MzY3OTksImV4cCI6MjExMTExMjc5OX0.Bcr_n2yg7EMNuYajJTw4ZPOquEYLv-yXd-YGfgvRCw8",
+
+  ARENA_MIN: 30,                       // durée d'une arène par défaut (minutes)
+  EMB_SEC: 180,                        // durée d'une partie sur un jeu embarqué (secondes)
+  PTS: { w: 3, l: -1, d: 1 },          // points : victoire / défaite / nul
+  ADMIN_DOMAIN: "arene.app",           // pseudo admin "marius" -> marius@arene.app dans Supabase Auth
+  V: "2"                               // incrémente pour forcer le rechargement du cache (?v=)
+};
+
+/* Utilitaires globaux (chargés avant tout le reste) */
+const $ = s => document.querySelector(s);
+const T = (f, d) => { try { return f() } catch (e) { return d } };
+const ls = {
+  get: k => T(() => localStorage.getItem(k), null),
+  set: (k, v) => T(() => localStorage.setItem(k, v))
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mmss = t => { t = Math.max(0, t | 0); return (t / 60 | 0) + ":" + String(t % 60).padStart(2, "0") };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* crée un <canvas class="cv"> dans el */
+const mk = (el, w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.className = "cv"; el.append(c); return c };
+
+/* écoute clavier : keysFor({ArrowLeft: down => ...}) -> fonction de désinscription */
+const keysFor = map => {
+  const h = e => { const f = map[e.key]; if (f) { f(e.type == "keydown"); e.preventDefault() } };
+  document.addEventListener("keydown", h); document.addEventListener("keyup", h);
+  return () => { document.removeEventListener("keydown", h); document.removeEventListener("keyup", h) };
+};
+
+/* pluie d'emojis */
+function confetti() {
+  for (let i = 0; i < 36; i++) {
+    const e = document.createElement("span"); e.className = "cf";
+    e.textContent = ["🎉", "✨", "🏆", "⭐", "🎊"][i % 5];
+    e.style.left = Math.random() * 100 + "vw"; e.style.animationDelay = Math.random() * .8 + "s";
+    document.body.append(e); setTimeout(() => e.remove(), 3500);
+  }
+}
+
+/* pseudo valide : 2 à 14 caractères (lettres, chiffres, espace, _ . -) */
+const cleanName = s => {
+  s = String(s || "").trim().replace(/\s+/g, " ");
+  return /^[\p{L}\p{N}_. -]{2,14}$/u.test(s) ? s : "";
+};
+
+/* Registre des jeux + état partagé entre pages.
+   Un jeu s'enregistre avec Arena.register({...}) :
+     natif  : { id, name, icon, cat, native:1, net:1, hint, start(el, end, net) -> stop() }
+     embed  : { id, name, icon, cat:"externe", embed:1, url, hint, beta? }
+   end("w"|"l"|"d") termine la partie ; net = { side, mid, send, on, has, close } */
+window.Arena = {
+  games: [], byId: {},
+  settings: { off: null, urls: {} },   // synchronisés depuis la table `settings`
+  cfg: { id: 0, name: "", mods: [], theme: "", forced: "" },   // config de l'arène en cours (modificateurs…)
+  players: [], me: null, _subs: [], hooks: {}, pages: {},
+
+  register(g) {
+    if (!g || !g.id) throw new Error("Jeu sans id");
+    if (this.byId[g.id]) return console.warn("Jeu en double ignoré :", g.id);
+    this.games.push(g); this.byId[g.id] = g;
+  },
+
+  /* --- pages : en multi-fichiers la page s'initialise seule ; en bundle (fichier unique) le routeur choisit --- */
+  page(name, fn) { this.pages[name] = fn; if (!window.BUNDLE) fn() },
+  go(name) {
+    if (window.BUNDLE) { location.hash = "#" + name; location.reload() }
+    else location.href = { home: "index", arena: "arena", admin: "admin" }[name] + ".html";
+  },
+
+  /* --- modificateurs de l'arène en cours --- */
+  mod(id) { return this.cfg.mods.includes(id) },
+
+  /* --- activation / embeds (réglés depuis l'admin) --- */
+  isOff(g) { const o = this.settings.off; return o ? o.has(g.id) : !!g.beta },
+  embedUrl(g) { return String(this.settings.urls[g.id] || g.url || "").trim() },
+  playable(g) { return !g.embed || /^https:\/\//.test(this.embedUrl(g)) },
+  /* jeux tirables = actifs + jouables + (thème de l'arène si défini) */
+  enabled() {
+    let l = this.games.filter(g => !this.isOff(g) && this.playable(g));
+    if (this.cfg.theme) { const t = l.filter(g => g.cat == this.cfg.theme); if (t.length) l = t }
+    return l.length ? l : this.games.filter(g => !g.embed);
+  },
+  /* Le jeu d'un match est dérivé de l'id du match : les 2 clients calculent la même chose,
+     sans dépendre de la liste de jeux codée côté serveur. Un jeu imposé par l'admin l'emporte. */
+  pick(mid) {
+    const f = this.byId[this.cfg.forced];
+    if (f && this.playable(f)) return f;
+    const l = this.enabled(); let h = 0;
+    for (const c of String(mid)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return l[h % l.length];
+  },
+
+  /* --- classement --- */
+  ranking() { return [...this.players].sort((a, b) => b.s - a.s) },
+  onRanking(f) { this._subs.push(f); f(this.ranking()) },
+  emit() { this._subs.forEach(f => f(this.ranking())) }
+};
+
+/* --- Supabase : fonctions partagées (pages joueur et admin) --- */
+Arena.makeClient = opts => {
+  const { SUPABASE_URL: u, SUPABASE_KEY: k } = CFG;
+  if (!u || !k || !window.supabase) return null;
+  return window.supabase.createClient(u, k, opts || {});
+};
+
+/* Lit la table `settings` : jeux désactivés, URL d'embed, fin d'arène, config d'arène */
+Arena.readSettings = rows => {
+  (rows || []).forEach(r => {
+    if (r.key == "games_off") Arena.settings.off = new Set(Array.isArray(r.value) ? r.value : []);
+    if (r.key == "embed_urls") Arena.settings.urls = (r.value && typeof r.value == "object") ? r.value : {};
+    if (r.key == "arena_end") { const t = Date.parse(r.value); if (t) { Arena.arenaEnd = t; if (Arena.hooks.arenaEnd) Arena.hooks.arenaEnd(t) } }
+    if (r.key == "arena_cfg" && r.value && typeof r.value == "object") {
+      const before = JSON.stringify(Arena.cfg);
+      Arena.cfg = { id: 0, name: "", theme: "", forced: "", ...r.value, mods: Array.isArray(r.value.mods) ? r.value.mods : [] };
+      if (JSON.stringify(Arena.cfg) != before && Arena.hooks.cfg) Arena.hooks.cfg(Arena.cfg);
+    }
+  });
+};
+
+/* Catalogue des modificateurs et thèmes d'arène (réglés par l'admin au lancement d'une arène).
+   Les jeux lisent un modificateur avec Arena.mod("turbo"). */
+Arena.MODS = [
+  { id: "turbo",  icon: "⚡", name: "Turbo",  desc: "Tout va plus vite : Pong, Tron, Réflexes, Course de clics, Calcul mental, Cibles…" },
+  { id: "mirror", icon: "🪞", name: "Miroir", desc: "Contrôles inversés (Pong, Tron). Bon courage." },
+  { id: "blitz",  icon: "⏳", name: "Blitz",  desc: "Jeux de plateau : 12 s par coup, sinon défaite." },
+  { id: "rush",   icon: "⏱", name: "Rush",   desc: "Jeux externes : 90 s au lieu de 3 min." },
+  { id: "disco",  icon: "🪩", name: "Disco",  desc: "Ambiance fête : fond animé et confettis à chaque victoire." }
+];
+Arena.THEMES = [
+  { id: "",         icon: "🎲", name: "Tous les jeux" },
+  { id: "action",   icon: "🎮", name: "Soirée Arcade" },
+  { id: "reflexes", icon: "⚡", name: "Soirée Réflexes" },
+  { id: "cerveau",  icon: "🧠", name: "Soirée Cerveau" },
+  { id: "plateau",  icon: "♟", name: "Soirée Plateau" },
+  { id: "externe",  icon: "🌐", name: "Soirée Jeux externes" }
+];
+Arena.themeOf = id => Arena.THEMES.find(t => t.id == id) || Arena.THEMES[0];
+
+/* ===== games/_shared/helpers.js ===== */
+/* Briques partagées par plusieurs jeux. */
+
+/* RNG déterministe : même graine => même suite chez les 2 joueurs (graine = id du match). */
+(() => {
+  const xmur3 = s => { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19 } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^= h >>> 16) >>> 0 } };
+  const mulberry32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+  Arena.rng = seed => mulberry32(xmur3(String(seed == null ? "solo" : seed))());
+  Arena.shuffle = (arr, rnd) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+})();
+
+/* Course « premier arrivé » (frappe, calcul mental, mastermind…).
+   r.done(ms) quand on réussit ; r.fail() si on abandonne / temps écoulé.
+   - l'adversaire a fini avant nous → défaite immédiate
+   - on finit : on envoie notre temps ; si l'adversaire finit dans les 4 s on compare, sinon victoire
+   - l'adversaire a renoncé → victoire dès qu'on finit ; les deux renoncent → nul
+   Les messages sont renvoyés toutes les 400 ms pour résister aux paquets perdus. */
+Arena.race = (net, end) => {
+  let my = null, op = null, over = 0, tm, rs, gm = 0, go = 0;
+  const fin = r => { if (over) return; over = 1; clearTimeout(tm); clearInterval(rs); end(r) };
+  const cmp = () => fin(my < op ? "w" : my > op ? "l" : "d");
+  net.on("done", p => { if (over) return; if (my == null) return fin("l"); op = p.t; cmp() });
+  net.on("give", () => { if (over) return; go = 1; if (gm) fin("d"); else if (my != null) fin("w") });
+  return {
+    done(t) {
+      if (over || my != null || gm) return; my = t;
+      if (go) return fin("w");
+      const send = () => net.send("done", { t: my }); send(); rs = setInterval(send, 400);
+      if (op != null) return cmp();
+      tm = setTimeout(() => fin("w"), 4000);
+    },
+    fail() {
+      if (over || my != null || gm) return; gm = 1;
+      const send = () => net.send("give"); send(); rs = setInterval(send, 400);
+      if (go) fin("d");
+    },
+    stop() { over = 1; clearTimeout(tm); clearInterval(rs) }
+  };
+};
+
+/* Duel au score : chacun joue de son côté, puis les scores sont comparés (plus haut = gagne par défaut).
+   s.submit(n) quand on a fini ; l'envoi est répété jusqu'à ce que l'adversaire ait aussi le nôtre.
+   s.opp() = score final de l'adversaire s'il est déjà connu (null sinon). */
+Arena.duelScore = (net, end, cmp) => {
+  cmp = cmp || ((a, b) => a > b ? "w" : a < b ? "l" : "d");
+  let my = null, op = null, over = 0, rs, tm;
+  const send = () => net.send("sc", { n: my });
+  const verdict = () => { if (over || my == null || op == null) return; over = 1; clearInterval(rs); send(); tm = setTimeout(() => end(cmp(my, op)), 1200) };
+  net.on("sc", p => { op = p.n; if (my != null) { send(); verdict() } });
+  return {
+    submit(n) { if (over || my != null) return; my = n; send(); rs = setInterval(send, 600); verdict() },
+    opp: () => op, has: () => my != null,
+    stop() { over = 1; clearInterval(rs); clearTimeout(tm) }
+  };
+};
+
+/* Démarrage synchronisé : l'hôte (side 0) envoie "go" dès que les 2 joueurs sont connectés. begin() est appelé une seule fois. */
+Arena.syncStart = (net, begin) => {
+  let st = 0; const b = p => { if (st) return; st = 1; begin(p) };
+  net.on("go", b);
+  net.on("ready", () => { if (net.side == 0) { net.send("go"); b() } });
+};
+/* Compte à rebours 3-2-1 ; renvoie une fonction d'annulation. */
+Arena.countdown = (tick, cb, n = 3) => {
+  let c = n; tick(c);
+  const iv = setInterval(() => { c--; if (c > 0) tick(c); else { clearInterval(iv); cb() } }, 1000);
+  return () => clearInterval(iv);
+};
+
+/* ===== games/_board/board.js ===== */
+/* Moteur commun des jeux de plateau au tour par tour.
+   Un jeu = { id,name,icon,w,h, init(seed), moves(s), play(s,m), over(s,moves), cell(s,i) [, status(s,side), fs, sq, flip, drop, tap, bg, hint] }
+   - moves() renvoie des coups [de, vers] (ou [i,i] pour un « tap »)
+   - over() renvoie l’index du gagnant (0/1), 'd' (nul) ou null
+   Le réseau échange l’historique complet des coups : c’est idempotent et résistant aux paquets perdus. */
+Arena.boardGame=G=>({id:G.id,cat:G.cat||"plateau",name:G.name,icon:G.icon,hint:G.hint,native:1,net:1,start(el,end,net){
+const BL=Arena.mod("blitz")&&net;let dl=Date.now()+12000,s=G.init(net&&net.mid),sel=null,mv=G.moves(s),done=0,tm;const hist=[],side=net?net.side:Math.random()<.5?0:1,bd=document.createElement("div");
+bd.id="bd";if(G.fs)bd.style.setProperty("--fs",G.fs);bd.style.gridTemplateColumns=`repeat(${G.w},1fr)`;bd.style.aspectRatio=G.w+"/"+G.h;el.append(bd);
+const draw=()=>{const tg=sel!=null?mv.filter(m=>m[0]==sel).map(m=>m[1]):[],o=[...Array(G.w*G.h).keys()];if(G.flip&&side)o.reverse();
+bd.innerHTML=o.map(i=>{const[c,k]=G.cell(s,i),x=i%G.w,y=i/G.w|0;return`<i class="c ${G.sq?(x+y)%2?"d":"l":G.bg||"b"} ${k} ${i===sel?"sel":""} ${tg.includes(i)?"tg":""}" data-i="${i}">${c}</i>`}).join("");
+$("#st").textContent=(side?"Tu es le 2e joueur":"Tu commences")+" · "+(done?"Fin":s.t==side?"À toi !":"L’adversaire réfléchit…")+(G.status?" · "+G.status(s,side):"")+(BL&&!done&&s.t==side?" · ⏳ "+Math.max(0,Math.ceil((dl-Date.now())/1000))+" s":"")};
+const mv2=(m,rem)=>{hist.push(m);if(net&&!rem)net.send("mv",{h:hist});dl=Date.now()+12000;s=G.play(s,m);mv=G.moves(s);sel=s.c!=null&&s.t==side?s.c:null;const r=G.over(s,mv);if(r!==null){done=1;draw();return setTimeout(()=>end(r=="d"?"d":r==side?"w":"l"),800)}draw();};
+bd.onclick=e=>{const c=e.target.closest(".c");if(!c||done||s.t!=side)return;const i=+c.dataset.i;
+const m=mv.find(m=>G.drop?m[1]==i%G.w:G.tap?m[1]==i:m[0]==sel&&m[1]==i);if(m)return mv2(m);sel=!G.drop&&!G.tap&&mv.some(m=>m[0]==i)?i:null;draw()};
+draw();
+if(net){net.on("mv",p=>{const h=p.h;while(hist.length<h.length&&!done){const m=h[hist.length];if(!mv.some(x=>JSON.stringify(x)==JSON.stringify(m)))break;mv2(m,1)}});net.on("hi",()=>hist.length&&net.send("mv",{h:hist}));net.on("rs",()=>{if(!done){done=1;end("w")}})}
+if(BL)tm=setInterval(()=>{if(done)return;if(s.t==side&&Date.now()>dl){done=1;net.send("rs");draw();return end("l")}draw()},1000);
+return()=>{done=1;clearInterval(tm);net&&net.close()}}});
+
+/* ===== games/pong/pong.js ===== */
+/* Pong — duel en réseau (Supabase broadcast). Premier à 5. */
+(()=>{
+Arena.register({id:"pong",cat:"action",name:"Pong",icon:"🏓",native:1,net:1,hint:"Premier à 5 · glisse le doigt ou ← → (Q/D)",start(el,end,net){
+const cv=mk(el,300,450),x=cv.getContext("2d"),pw=64,K={},sc=[0,0],host=net.side==0;let me=118,op=118,tx=null,f=0,fin=0,iv,b={x:150,y:225,vx:0,vy:0};
+const TU=Arena.mod("turbo"),MIR=Arena.mod("mirror"),MX=TU?11:8,ML=MIR?"r":"l",MR=MIR?"l":"r";
+const rs=d=>b={x:150,y:225,vx:(Math.random()-.5)*(TU?6:4),vy:(TU?4.6:3.2)*d};
+cv.onpointermove=e=>{const r=cv.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*300-pw/2;if(MIR)tx=300-pw-tx};
+const rm=keysFor({ArrowLeft:v=>K[ML]=v,q:v=>K[ML]=v,a:v=>K[ML]=v,ArrowRight:v=>K[MR]=v,d:v=>K[MR]=v});
+const draw=()=>{x.fillStyle="#0b0b12";x.fillRect(0,0,300,450);x.strokeStyle="#333";x.setLineDash([6,8]);x.beginPath();x.moveTo(0,225);x.lineTo(300,225);x.stroke();
+x.fillStyle="#4dabf7";x.fillRect(op,14,pw,8);x.fillStyle="#ff922b";x.fillRect(me,428,pw,8);x.fillStyle="#fff";x.beginPath();x.arc(b.x,b.y,6,0,7);x.fill();
+x.fillStyle="#555";x.font="bold 40px system-ui";x.fillText(sc[1],14,205);x.fillText(sc[0],14,262)};
+const stop=()=>{fin=1;clearInterval(iv);rm()};
+net.on("p",p=>{op=300-pw-p.x});
+net.on("b",p=>{b={x:300-p.x,y:450-p.y,vx:-p.vx,vy:-p.vy};sc[0]=p.s1;sc[1]=p.s0});
+net.on("end",p=>{if(!fin){stop();draw();end(p.w==net.side?"w":"l")}});
+const step=()=>{f++;if(tx!=null)me+=(tx-me)*.35;if(K.l)me-=6;if(K.r)me+=6;me=clamp(me,0,300-pw);if(f%3==0)net.send("p",{x:me});
+b.x+=b.vx;b.y+=b.vy;if(b.x<6||b.x>294){b.vx*=-1;b.x=clamp(b.x,6,294)}
+if(host){
+if(b.vy>0&&b.y>=424&&b.y<=438&&b.x>=me-5&&b.x<=me+pw+5){b.vy=-Math.min(b.vy*1.07,MX);b.vx=clamp(b.vx+(b.x-me-pw/2)*.12,-6,6)}
+if(b.vy<0&&b.y<=26&&b.y>=12&&b.x>=op-5&&b.x<=op+pw+5){b.vy=Math.min(-b.vy*1.07,MX);b.vx=clamp(b.vx+(b.x-op-pw/2)*.12,-6,6)}
+if(b.y>455||b.y<-5){const iw=b.y<0;sc[iw?0:1]++;rs(iw?1:-1);if(sc[0]>=5||sc[1]>=5){const w=sc[0]>sc[1]?0:1;net.send("end",{w});stop();draw();return end(w==0?"w":"l")}}
+if(f%3==0)net.send("b",{x:b.x,y:b.y,vx:b.vx,vy:b.vy,s0:sc[0],s1:sc[1]})}
+draw()};
+net.on("ready",()=>{if(host)rs(Math.random()<.5?1:-1);iv=setInterval(step,16)});
+return stop}});
+})();
+
+/* ===== games/tron/tron.js ===== */
+/* Tron — lockstep réseau : chaque joueur envoie sa direction par tick. */
+(()=>{
+Arena.register({id:"tron",cat:"action",name:"Tron",icon:"🏍",native:1,net:1,hint:"Tu es 🟠 : évite murs et traînées. Swipe (ou ZQSD) pour tourner. Départ dans 2 s",start(el,end,net){
+const TK=Arena.mod("turbo")?95:150,MIR=Arena.mod("mirror"),S=30,sd=net.side,cv=mk(el,300,300),x=cv.getContext("2d"),g=Array(S*S).fill(0),P=[{x:4,y:15},{x:25,y:15}],D0=[[1,0],[-1,0]];g[15*S+4]=1;g[15*S+25]=2;
+const free=(a,b)=>a>=0&&b>=0&&a<S&&b<S&&!g[b*S+a],dr=i=>{x.fillStyle=i==sd?"#ff922b":"#4dabf7";x.fillRect(P[i].x*10,P[i].y*10,10,10)};
+x.fillStyle="#0b0b12";x.fillRect(0,0,300,300);dr(0);dr(1);
+const inp=[{0:D0[0],1:D0[0]},{0:D0[1],1:D0[1]}];let T=0,cur=D0[sd],nd=null,sx=0,sy=0,go=0,nxt=0,iv,over=0;
+const rm=keysFor({ArrowUp:v=>v&&(nd=[0,-1]),z:v=>v&&(nd=[0,-1]),w:v=>v&&(nd=[0,-1]),ArrowDown:v=>v&&(nd=[0,1]),s:v=>v&&(nd=[0,1]),ArrowLeft:v=>v&&(nd=[-1,0]),q:v=>v&&(nd=[-1,0]),a:v=>v&&(nd=[-1,0]),ArrowRight:v=>v&&(nd=[1,0]),d:v=>v&&(nd=[1,0])});
+cv.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};
+cv.onpointerup=e=>{const a=e.clientX-sx,b=e.clientY-sy;if(Math.max(Math.abs(a),Math.abs(b))>15)nd=Math.abs(a)>Math.abs(b)?[Math.sign(a),0]:[0,Math.sign(b)]};
+net.on("d",p=>{inp[1-sd][p.t]=p.d});net.on("ready",()=>{nxt=Date.now()+2000;go=1});
+iv=setInterval(()=>{if(!go||over||Date.now()<nxt||!inp[0][T]||!inp[1][T])return;
+const d=[inp[0][T],inp[1][T]],n=P.map((p,i)=>[p.x+d[i][0],p.y+d[i][1]]),dead=n.map(q=>!free(q[0],q[1]));if(n[0][0]==n[1][0]&&n[0][1]==n[1][1])dead[0]=dead[1]=1;
+[0,1].forEach(i=>{if(!dead[i]){P[i].x=n[i][0];P[i].y=n[i][1];g[P[i].y*S+P[i].x]=i+1;dr(i)}});
+if(dead[0]||dead[1]){over=1;clearInterval(iv);rm();return end(dead[0]&&dead[1]?"d":dead[sd]?"l":"w")}
+T++;nxt+=TK;if(nd){const e=MIR?[-nd[0],-nd[1]]:nd;if(e[0]!=-cur[0]||e[1]!=-cur[1])cur=e}inp[sd][T+1]=cur;net.send("d",{t:T+1,d:cur})},30);
+return()=>{over=1;clearInterval(iv);rm()}}});
+})();
+
+/* ===== games/aim/aim.js ===== */
+/* Cibles — touche un maximum de cibles. Les apparitions sont identiques pour les 2 joueurs (graine = id du match). */
+(() => {
+  Arena.register({
+    id: "aim", cat: "action", name: "Cibles", icon: "🎯", native: 1, net: 1,
+    hint: "Touche les cibles avant qu’elles disparaissent · le plus de touches gagne",
+    start(el, end, net) {
+      const TU = Arena.mod("turbo"), DUR = TU ? 11 : 15, LIFE = TU ? 750 : 1100, GAP = TU ? 480 : 650;
+      const rnd = Arena.rng("aim:" + net.mid), N = Math.floor(DUR * 1000 / GAP), S = Arena.duelScore(net, end);
+      const T = Array.from({ length: N }, (_, i) => ({ t: i * GAP + rnd() * 120, x: 6 + rnd() * 80, y: 8 + rnd() * 76 }));
+      const z = document.createElement("div"); z.className = "gz am";
+      z.innerHTML = '<div class="lbl"><span class="am-me">Touches : 0</span><span class="am-t"></span><span class="am-op">Adv. : 0</span></div><div class="am-f"><div class="big-msg am-m">Connexion…</div></div>';
+      el.append(z);
+      const f = z.querySelector(".am-f"), m = z.querySelector(".am-m"), me = z.querySelector(".am-me"), tEl = z.querySelector(".am-t"), op = z.querySelector(".am-op");
+      let hits = 0, tms = [], iv, cd; const at = (fn, t) => tms.push(setTimeout(fn, t));
+      const begin = () => {
+        cd = Arena.countdown(c => m.textContent = "Prêt… " + c, () => {
+          m.remove(); const t0 = performance.now();
+          T.forEach(o => at(() => {
+            const b = document.createElement("i"); b.className = "am-c"; b.textContent = "🎯"; b.style.left = o.x + "%"; b.style.top = o.y + "%";
+            b.onpointerdown = e => { e.preventDefault(); if (!b.parentNode) return; hits++; me.textContent = "Touches : " + hits; net.send("h", { n: hits }); b.remove() };
+            f.append(b); at(() => b.remove(), LIFE);
+          }, o.t));
+          iv = setInterval(() => { tEl.textContent = Math.max(0, DUR - (performance.now() - t0) / 1000).toFixed(0) + " s" }, 250);
+          at(() => { clearInterval(iv); f.innerHTML = '<div class="big-msg am-m">Terminé : ' + hits + ' · en attente…</div>'; S.submit(hits) }, DUR * 1000 + LIFE);
+        });
+      };
+      net.on("h", p => op.textContent = "Adv. : " + p.n);
+      Arena.syncStart(net, begin);
+      return () => { tms.forEach(clearTimeout); clearInterval(iv); cd && cd(); S.stop() };
+    }
+  });
+})();
+
+/* ===== games/reflex/reflex.js ===== */
+/* Réflexes — premier à 3. L’hôte (side 0) planifie le signal vert. */
+(()=>{
+Arena.register({id:"reflex",cat:"reflexes",name:"Réflexes",icon:"⚡",native:1,net:1,hint:"Tape dès que l’écran passe au vert · premier à 3 (trop tôt = perdu)",start(el,end,net){
+const z=document.createElement("div");z.className="rf";el.append(z);const sc=[0,0],host=net.side==0;let tm,g0=0,my=null,th=null,st=0,run=1;
+const set=(c,t)=>{z.style.background=c;z.textContent=t},fm=r=>r>=9999?"—":r<0?"trop tôt":r+" ms";
+const done=()=>{clearTimeout(tm);st=2;let w=my<0&&th<0?-1:my<0?1:th<0?0:my<th?0:th<my?1:-1;if(w>=0)sc[w]++;
+set("#333",(w==0?"Gagné":w==1?"Perdu":"Égalité")+" · "+fm(my)+" vs "+fm(th)+" · "+sc[0]+"–"+sc[1]);
+if(sc[0]>=3||sc[1]>=3){run=0;return setTimeout(()=>end(sc[0]>sc[1]?"w":"l"),1200)}
+setTimeout(()=>{if(host&&run)plan()},1800)};
+const res=r=>{if(my!=null)return;my=r;if(r<0)clearTimeout(tm);net.send("r",{r});if(th!=null)done()};
+const arm=d=>{my=th=null;st=0;set("#e03131","Attends…");tm=setTimeout(()=>{if(my!=null)return;st=1;g0=performance.now();set("#2f9e44","TAPE !");tm=setTimeout(()=>res(9999),2500)},d)};
+const plan=()=>{const d=Arena.mod("turbo")?700+Math.random()*1300:1500+Math.random()*2500;net.send("plan",{d});arm(d)};
+net.on("plan",p=>arm(p.d));net.on("r",p=>{th=p.r;if(my!=null)done()});
+z.onpointerdown=()=>{if(run&&(st==0||st==1)&&my==null)res(st==1?Math.round(performance.now()-g0):-1)};
+set("#333","Connexion…");net.on("ready",()=>{if(host)setTimeout(plan,1000)});
+return()=>{run=0;clearTimeout(tm)}}});
+})();
+
+/* ===== games/clickrace/clickrace.js ===== */
+/* Course de clics — 10 s pour taper le plus possible. Compte à rebours 3 s lancé par l'hôte. */
+(() => {
+  const DUR0 = 10;
+  Arena.register({
+    id: "clickrace", cat: "reflexes", name: "Course de clics", icon: "👆", native: 1, net: 1,
+    hint: "Tape (ou espace) le plus de fois possible avant la fin du chrono",
+    start(el, end, net) {
+      const DUR = Arena.mod("turbo") ? 6 : DUR0;
+      const z = document.createElement("div"); z.className = "gz cr";
+      z.innerHTML = '<div class="cr-pad"><div class="cr-n">…</div><div class="cr-t">Connexion…</div></div>';
+      el.append(z);
+      const pad = z.querySelector(".cr-pad"), nEl = z.querySelector(".cr-n"), tEl = z.querySelector(".cr-t");
+      const host = net.side == 0; let n = 0, opp = null, state = 0, iv, tm, rs, ui;
+      const send = () => net.send("n", { n });
+      const verdict = () => {
+        if (state != 3 || opp == null) return;
+        clearInterval(rs); send();                    // un dernier envoi pour que l'autre ait notre score
+        const r = n > opp ? "w" : n < opp ? "l" : "d";
+        tEl.textContent = `Toi ${n} – ${opp} Adv.`; state = 4;
+        tm = setTimeout(() => end(r), 1400);
+      };
+      const finish = () => {
+        state = 3; clearInterval(ui); nEl.textContent = n; tEl.textContent = "Terminé ! En attente de l’adversaire…";
+        send(); rs = setInterval(send, 600); verdict();
+      };
+      const play = () => {
+        state = 2; pad.classList.remove("cd"); nEl.textContent = 0; const t0 = performance.now();
+        ui = setInterval(() => { tEl.textContent = Math.max(0, DUR - (performance.now() - t0) / 1000).toFixed(1) + " s" }, 100);
+        tm = setTimeout(finish, DUR * 1000);
+      };
+      const begin = () => {
+        if (state) return; state = 1; let c = 3; pad.classList.add("cd"); nEl.textContent = c; tEl.textContent = "Prêt ?";
+        iv = setInterval(() => { c--; if (c > 0) nEl.textContent = c; else { clearInterval(iv); play() } }, 1000);
+      };
+      const tap = () => { if (state == 2) { n++; nEl.textContent = n } };
+      pad.onpointerdown = e => { e.preventDefault(); tap() };
+      const rm = keysFor({ " ": v => v && tap() });
+      net.on("n", p => { opp = p.n; if (state >= 3) { send(); verdict() } });
+      net.on("go", begin);
+      net.on("ready", () => { if (host) { net.send("go"); begin() } });
+      return () => { state = 9; clearInterval(iv); clearInterval(ui); clearInterval(rs); clearTimeout(tm); rm() };
+    }
+  });
+})();
+
+/* ===== games/typing/typing.js ===== */
+/* Tape-vite — recopie la phrase le plus vite possible. Accents et majuscules ignorés. */
+(() => {
+  const TXT = [
+    "joyeux anniversaire avec tous les copains autour du gateau",
+    "le chat noir dort sur le canape pendant que la pluie tombe",
+    "le soleil se leve sur la montagne et les oiseaux chantent",
+    "tout le monde danse sur la piste pendant des heures",
+    "la pizza au fromage arrive toujours trop vite sur la table",
+    "ouvre vite les cadeaux avant que les bougies ne fondent",
+    "mon voisin joue de la guitare tous les soirs sur son balcon",
+    "un petit pas pour moi mais un grand bond pour les potes"
+  ];
+  const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  Arena.register({
+    id: "typing", cat: "reflexes", name: "Tape-vite", icon: "⌨️", native: 1, net: 1,
+    hint: "Recopie la phrase sans te tromper · le plus rapide gagne",
+    start(el, end, net) {
+      const z = document.createElement("div"); z.className = "gz ty";
+      z.innerHTML = '<div class="big-msg">Connexion…</div><div class="ty-txt"></div>' +
+        '<input class="ty-in" disabled autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Écris ici…">' +
+        '<div class="lbl"><span>Toi</span></div><div class="bar"><i></i></div><div class="lbl"><span>Adversaire</span></div><div class="bar op"><i></i></div>';
+      el.append(z);
+      const msg = z.querySelector(".big-msg"), txt = z.querySelector(".ty-txt"), inp = z.querySelector(".ty-in");
+      const [me, op] = z.querySelectorAll(".bar>i"); const host = net.side == 0;
+      const R = Arena.race(net, end); let target = "", t0 = 0, state = 0, iv, fin = 0;
+      const paint = v => {
+        const n = norm(v); let ok = 0; while (ok < n.length && n[ok] == target[ok]) ok++;
+        txt.innerHTML = [...target].map((c, i) => `<span class="${i < ok ? "ok" : i < n.length ? "bad" : i == n.length ? "cur" : ""}">${c == " " ? "&nbsp;" : c}</span>`).join("");
+        return ok;
+      };
+      const begin = i => {
+        if (state) return; state = 1; target = TXT[i % TXT.length]; paint(""); let c = 3; msg.textContent = "Prêt… " + c;
+        iv = setInterval(() => {
+          c--; if (c > 0) return msg.textContent = "Prêt… " + c;
+          clearInterval(iv); state = 2; msg.textContent = "Écris !"; inp.disabled = false; inp.focus(); t0 = performance.now();
+        }, 1000);
+      };
+      inp.oninput = () => {
+        if (state != 2 || fin) return;
+        const ok = paint(inp.value); me.style.width = ok / target.length * 100 + "%"; net.send("p", { p: ok / target.length });
+        if (norm(inp.value) == target) { fin = 1; inp.disabled = true; msg.textContent = "Terminé ! Vérification…"; R.done(Math.round(performance.now() - t0)) }
+      };
+      net.on("p", p => { op.style.width = clamp(p.p, 0, 1) * 100 + "%" });
+      net.on("go", p => begin(p.i));
+      net.on("ready", () => { if (host) { const i = Math.floor(Math.random() * TXT.length); net.send("go", { i }); begin(i) } });
+      return () => { state = 9; clearInterval(iv); R.stop() };
+    }
+  });
+})();
+
+/* ===== games/stroop/stroop.js ===== */
+/* Couleurs (Stroop) — le mot est écrit dans une autre couleur : touche la couleur de l'ENCRE, pas celle du mot.
+   +1 bonne réponse, −1 erreur. Mêmes mots pour les 2 joueurs (graine = id du match). */
+(() => {
+  const C = [["ROUGE", "#ff4d4d"], ["BLEU", "#4d8bff"], ["VERT", "#3ddc84"], ["JAUNE", "#ffd43b"]];
+  Arena.register({
+    id: "stroop", cat: "reflexes", name: "Couleurs", icon: "🎨", native: 1, net: 1,
+    hint: "Touche la couleur de l’ENCRE, pas celle du mot ! +1 / −1",
+    start(el, end, net) {
+      const DUR = Arena.mod("turbo") ? 12 : 20, rnd = Arena.rng("stroop:" + net.mid), S = Arena.duelScore(net, end);
+      const Q = Array.from({ length: 80 }, () => { const w = rnd() * 4 | 0; return { w, i: (w + 1 + (rnd() * 3 | 0)) % 4 } });
+      const z = document.createElement("div"); z.className = "gz st";
+      z.innerHTML = '<div class="lbl"><span class="st-s">Score : 0</span><span class="st-t"></span></div><div class="st-w">…</div><div class="st-b">' + C.map((c, i) => `<button data-i="${i}" style="background:${c[1]}" disabled></button>`).join("") + '</div><div class="big-msg st-m">Connexion…</div>';
+      el.append(z);
+      const w = z.querySelector(".st-w"), sEl = z.querySelector(".st-s"), tEl = z.querySelector(".st-t"), m = z.querySelector(".st-m"), bs = [...z.querySelectorAll(".st-b button")];
+      let k = 0, sc = 0, run = 0, iv, tm, cd;
+      const show = () => { const q = Q[k % Q.length]; w.textContent = C[q.w][0]; w.style.color = C[q.i][1] };
+      bs.forEach(b => b.onpointerdown = e => { e.preventDefault(); if (!run) return; sc += +b.dataset.i == Q[k % Q.length].i ? 1 : -1; k++; sEl.textContent = "Score : " + sc; show() });
+      const begin = () => {
+        cd = Arena.countdown(c => m.textContent = "Prêt… " + c, () => {
+          run = 1; m.textContent = "Go !"; bs.forEach(b => b.disabled = false); show(); const t0 = performance.now();
+          iv = setInterval(() => { tEl.textContent = Math.max(0, DUR - (performance.now() - t0) / 1000).toFixed(0) + " s" }, 250);
+          tm = setTimeout(() => { run = 0; clearInterval(iv); bs.forEach(b => b.disabled = true); m.textContent = "Terminé : " + sc + " · en attente…"; S.submit(sc) }, DUR * 1000);
+        });
+      };
+      Arena.syncStart(net, begin);
+      return () => { run = 0; clearInterval(iv); clearTimeout(tm); cd && cd(); S.stop() };
+    }
+  });
+})();
+
+/* ===== games/rps/rps.js ===== */
+/* Pierre-Feuille-Ciseaux — premier à 3 manches. Les choix sont renvoyés en boucle (historique complet)
+   pour résister aux paquets perdus. */
+(() => {
+  const SYM = ["✊", "✋", "✌️"];
+  Arena.register({
+    id: "rps", cat: "reflexes", name: "Pierre-Feuille-Ciseaux", icon: "✊", native: 1, net: 1,
+    hint: "Premier à 3 manches gagnées",
+    start(el, end, net) {
+      const z = document.createElement("div"); z.className = "gz rps";
+      z.innerHTML = '<div class="lbl rps-sc"></div><div class="big-msg">Connexion…</div><div class="rps-btns">' +
+        SYM.map((s, i) => `<button data-c="${i}" disabled>${s}</button>`).join("") + "</div>";
+      el.append(z);
+      const sc = z.querySelector(".rps-sc"), msg = z.querySelector(".big-msg"), btns = [...z.querySelectorAll("button")];
+      let round = 0, mine = {}, theirs = {}, pts = [0, 0], run = 1, ready = 0, lock = 0, tm, rs;
+      const show = () => sc.innerHTML = `<span>Toi ${pts[0]}</span><span>manche ${round + 1}</span><span>Adv. ${pts[1]}</span>`;
+      const enable = v => btns.forEach(b => b.disabled = !v);
+      const sendMine = () => net.send("c", { m: mine });
+      const resolve = () => {
+        if (!run || lock || mine[round] == null || theirs[round] == null) return;
+        lock = 1; const a = mine[round], b = theirs[round]; let t;
+        if (a == b) t = "Égalité"; else if ((a - b + 3) % 3 == 1) { pts[0]++; t = "Manche gagnée !" } else { pts[1]++; t = "Manche perdue" }
+        msg.textContent = `${SYM[a]}  contre  ${SYM[b]}  ·  ${t}`; show();
+        if (pts[0] >= 3 || pts[1] >= 3) { run = 0; clearInterval(rs); tm = setTimeout(() => end(pts[0] > pts[1] ? "w" : "l"), 1400); return }
+        tm = setTimeout(() => { round++; lock = 0; msg.textContent = "Choisis !"; show(); btns.forEach(b => b.classList.remove("on")); enable(1); resolve() }, 1400);
+      };
+      btns.forEach(b => b.onclick = () => {
+        if (!run || !ready || lock || mine[round] != null) return;
+        mine[round] = +b.dataset.c; enable(0); b.classList.add("on"); msg.textContent = "En attente de l’adversaire…";
+        sendMine(); resolve();
+      });
+      net.on("c", p => { Object.assign(theirs, p.m || {}); resolve() });
+      net.on("ready", () => { ready = 1; msg.textContent = "Choisis !"; enable(1) });
+      rs = setInterval(() => { if (run && ready && Object.keys(mine).length) sendMine() }, 1200);
+      show();
+      return () => { run = 0; clearTimeout(tm); clearInterval(rs) };
+    }
+  });
+})();
+
+/* ===== games/mental/mental.js ===== */
+/* Calcul mental — 10 calculs identiques pour les 2 joueurs (graine = id du match).
+   Une mauvaise réponse efface la saisie et bloque 0,7 s. Le premier à finir gagne (voir Arena.race). */
+(() => {
+  const N0 = 10;
+  const gen = (r, N) => {
+    const q = [];
+    for (let i = 0; i < N; i++) {
+      const t = r() * 3 | 0; let a, b, s, v;
+      if (t == 0) { a = 10 + (r() * 90 | 0); b = 10 + (r() * 90 | 0); s = "+"; v = a + b }
+      else if (t == 1) { a = 30 + (r() * 70 | 0); b = 10 + (r() * (a - 10) | 0); s = "−"; v = a - b }
+      else { a = 2 + (r() * 10 | 0); b = 3 + (r() * 10 | 0); s = "×"; v = a * b }
+      q.push({ t: `${a} ${s} ${b}`, v });
+    }
+    return q;
+  };
+  Arena.register({
+    id: "mental", cat: "cerveau", name: "Calcul mental", icon: "🧮", native: 1, net: 1,
+    hint: "Le premier qui réussit tous les calculs gagne",
+    start(el, end, net) {
+      const z = document.createElement("div"); z.className = "gz mn";
+      z.innerHTML = '<div class="big-msg">Connexion…</div><div class="mn-q">&nbsp;</div>' +
+        '<input class="mn-in" disabled inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Réponse">' +
+        '<div class="lbl"><span>Toi</span><span class="mn-me">0</span></div><div class="bar"><i></i></div>' +
+        '<div class="lbl"><span>Adversaire</span><span class="mn-op">0</span></div><div class="bar op"><i></i></div>';
+      el.append(z);
+      const msg = z.querySelector(".big-msg"), qEl = z.querySelector(".mn-q"), inp = z.querySelector(".mn-in");
+      const [me, op] = z.querySelectorAll(".bar>i"), meT = z.querySelector(".mn-me"), opT = z.querySelector(".mn-op");
+      const N = Arena.mod("turbo") ? 6 : N0, Q = gen(Arena.rng("mental:" + net.mid), N), host = net.side == 0, R = Arena.race(net, end);
+      let k = 0, state = 0, t0 = 0, lock = 0, iv, tm;
+      const show = () => { qEl.textContent = Q[k].t + " = ?"; inp.value = ""; inp.focus() };
+      const begin = () => {
+        if (state) return; state = 1; let c = 3; msg.textContent = "Prêt… " + c;
+        iv = setInterval(() => { c--; if (c > 0) return msg.textContent = "Prêt… " + c; clearInterval(iv); state = 2; msg.textContent = "Calcule !"; inp.disabled = false; t0 = performance.now(); show() }, 1000);
+      };
+      inp.oninput = () => {
+        if (state != 2 || lock) return; const v = inp.value.trim(); if (!v) return;
+        if (+v === Q[k].v) {
+          k++; me.style.width = k / N * 100 + "%"; meT.textContent = k + "/" + N; net.send("p", { n: k });
+          if (k >= N) { state = 3; inp.disabled = true; qEl.textContent = "✔"; msg.textContent = "Terminé ! Vérification…"; return R.done(Math.round(performance.now() - t0)) }
+          show();
+        } else if (v.length >= String(Q[k].v).length) {
+          lock = 1; z.classList.add("shake"); tm = setTimeout(() => { lock = 0; z.classList.remove("shake"); inp.value = ""; inp.focus() }, 700);
+        }
+      };
+      net.on("p", p => { op.style.width = p.n / N * 100 + "%"; opT.textContent = p.n + "/" + N });
+      net.on("go", begin);
+      net.on("ready", () => { if (host) { net.send("go"); begin() } });
+      return () => { state = 9; clearInterval(iv); clearTimeout(tm); R.stop() };
+    }
+  });
+})();
+
+/* ===== games/quiz/quiz.js ===== */
+/* Quiz éclair — 8 questions identiques pour les 2 joueurs (graine = id du match).
+   Score = bonnes réponses d'abord, puis temps total (12 s max par question). */
+(() => {
+  const BANK = [
+    ["Quelle est la capitale de l’Australie ?", "Canberra", ["Sydney", "Melbourne", "Perth"]],
+    ["Combien de côtés a un hexagone ?", "6", ["5", "7", "8"]],
+    ["Quel est le plus grand océan ?", "Pacifique", ["Atlantique", "Indien", "Arctique"]],
+    ["Quelle planète est la plus proche du Soleil ?", "Mercure", ["Vénus", "Mars", "Jupiter"]],
+    ["Qui a écrit « Les Misérables » ?", "Victor Hugo", ["Émile Zola", "Molière", "Balzac"]],
+    ["Quel est le symbole chimique de l’or ?", "Au", ["Ag", "Or", "Fe"]],
+    ["Dans quel pays se trouve le Machu Picchu ?", "Pérou", ["Mexique", "Chili", "Bolivie"]],
+    ["En quelle année a commencé la Révolution française ?", "1789", ["1492", "1815", "1914"]],
+    ["Quel est le plus grand mammifère du monde ?", "La baleine bleue", ["L’éléphant d’Afrique", "Le requin-baleine", "La girafe"]],
+    ["Combien de joueurs par équipe sur le terrain au football ?", "11", ["9", "10", "12"]],
+    ["Quelle est la capitale du Canada ?", "Ottawa", ["Toronto", "Montréal", "Vancouver"]],
+    ["Qui a peint la Joconde ?", "Léonard de Vinci", ["Michel-Ange", "Raphaël", "Picasso"]],
+    ["Quel fleuve traverse Paris ?", "La Seine", ["La Loire", "Le Rhône", "La Garonne"]],
+    ["Combien de planètes compte le système solaire ?", "8", ["7", "9", "10"]],
+    ["Quel est l’os le plus long du corps humain ?", "Le fémur", ["Le tibia", "L’humérus", "Le radius"]],
+    ["Quel gaz les plantes absorbent-elles pour la photosynthèse ?", "Le dioxyde de carbone", ["L’oxygène", "L’azote", "L’hélium"]],
+    ["Quelle mer borde Marseille ?", "La Méditerranée", ["La Manche", "L’Adriatique", "La mer du Nord"]],
+    ["Qui a été le premier homme à marcher sur la Lune ?", "Neil Armstrong", ["Buzz Aldrin", "Youri Gagarine", "Alan Shepard"]],
+    ["Combien de couleurs compte l’arc-en-ciel ?", "7", ["5", "6", "8"]],
+    ["Quelle est la plus haute montagne du monde ?", "L’Everest", ["Le K2", "Le mont Blanc", "Le Kilimandjaro"]],
+    ["Quel instrument possède 88 touches ?", "Le piano", ["L’orgue de Barbarie", "Le violon", "L’accordéon"]],
+    ["Quel est le plus petit nombre premier ?", "2", ["0", "1", "3"]],
+    ["Quelle est la capitale de l’Espagne ?", "Madrid", ["Barcelone", "Séville", "Valence"]],
+    ["Quel est l’animal terrestre le plus rapide ?", "Le guépard", ["Le lion", "Le cheval", "L’autruche"]],
+    ["Qui a écrit « Roméo et Juliette » ?", "William Shakespeare", ["Molière", "Dante", "Goethe"]],
+    ["Combien y a-t-il de minutes dans 2 heures ?", "120", ["100", "90", "150"]],
+    ["Quel pays a accueilli la Coupe du monde de football 2018 ?", "La Russie", ["Le Brésil", "Le Qatar", "L’Allemagne"]],
+    ["Quelle est la formule chimique de l’eau ?", "H₂O", ["CO₂", "O₂", "NaCl"]],
+    ["Sur quel continent coule le Nil ?", "L’Afrique", ["L’Asie", "L’Amérique du Sud", "L’Europe"]],
+    ["Combien de cordes a une guitare classique ?", "6", ["4", "5", "7"]]
+  ];
+  Arena.register({
+    id: "quiz", cat: "cerveau", name: "Quiz éclair", icon: "❓", native: 1, net: 1,
+    hint: "Culture générale : plus de bonnes réponses, puis le plus rapide",
+    start(el, end, net) {
+      const N = Arena.mod("turbo") ? 6 : 8, PER = 12000, rnd = Arena.rng("quiz:" + net.mid), S = Arena.duelScore(net, end);
+      const Q = Arena.shuffle(BANK, rnd).slice(0, N).map(([q, a, w]) => ({ q, a, o: Arena.shuffle([a, ...w], rnd) }));
+      const z = document.createElement("div"); z.className = "gz qz";
+      z.innerHTML = '<div class="lbl"><span class="qz-n"></span><span class="qz-t"></span></div><div class="qz-q big-msg">Connexion…</div><div class="qz-o"></div><div class="bar"><i></i></div>';
+      el.append(z);
+      const nEl = z.querySelector(".qz-n"), tEl = z.querySelector(".qz-t"), qEl = z.querySelector(".qz-q"), oEl = z.querySelector(".qz-o"), bar = z.querySelector(".bar>i");
+      let k = 0, good = 0, total = 0, q0 = 0, tm, iv, cd, open = 0;
+      const next = () => {
+        if (k >= N) { open = 0; clearInterval(iv); oEl.innerHTML = ""; qEl.textContent = `Terminé : ${good}/${N} · en attente…`; return S.submit(good * 1e6 - total) }
+        const q = Q[k]; open = 1; nEl.textContent = `Question ${k + 1}/${N}`; qEl.textContent = q.q;
+        oEl.innerHTML = q.o.map((t, i) => `<button data-i="${i}">${esc(t)}</button>`).join(""); q0 = performance.now(); bar.style.width = "100%";
+        clearTimeout(tm); tm = setTimeout(() => answer(-1), PER);
+      };
+      const answer = i => {
+        if (!open) return; open = 0; clearTimeout(tm); const q = Q[k], ms = Math.min(PER, performance.now() - q0), ok = i >= 0 && q.o[i] == q.a;
+        total += ms; if (ok) good++;
+        [...oEl.children].forEach((b, j) => { b.disabled = true; if (q.o[j] == q.a) b.classList.add("good"); else if (j == i) b.classList.add("bad") });
+        k++; setTimeout(next, 650);
+      };
+      oEl.onclick = e => { const b = e.target.closest("button"); if (b) answer(+b.dataset.i) };
+      const begin = () => {
+        cd = Arena.countdown(c => qEl.textContent = "Prêt… " + c, () => { next(); iv = setInterval(() => { if (open) bar.style.width = Math.max(0, 100 - (performance.now() - q0) / PER * 100) + "%"; tEl.textContent = open ? Math.max(0, Math.ceil((PER - (performance.now() - q0)) / 1000)) + " s" : "" }, 100) });
+      };
+      Arena.syncStart(net, begin);
+      return () => { open = 0; clearTimeout(tm); clearInterval(iv); cd && cd(); S.stop() };
+    }
+  });
+})();
+
+/* ===== games/mastermind/mastermind.js ===== */
+/* Mastermind — code secret de 4 couleurs, identique pour les 2 joueurs (graine = id du match).
+   Le premier à le trouver gagne (Arena.race). Temps écoulé sans réussir = abandon. */
+(() => {
+  const COL = ["#ff4d4d", "#4d8bff", "#3ddc84", "#ffd43b", "#c77dff", "#ff9f43"], LEN = 4;
+  const fb = (code, g) => {
+    let ex = 0; const c = [], q = [];
+    g.forEach((v, i) => { if (v == code[i]) ex++; else { c.push(code[i]); q.push(v) } });
+    let co = 0; q.forEach(v => { const j = c.indexOf(v); if (j >= 0) { co++; c.splice(j, 1) } });
+    return [ex, co];
+  };
+  Arena.register({
+    id: "mastermind", cat: "cerveau", name: "Mastermind", icon: "🔐", native: 1, net: 1,
+    hint: "Trouve le code de 4 couleurs avant l’adversaire · ● bien placé · ○ bonne couleur mal placée",
+    start(el, end, net) {
+      const rnd = Arena.rng("mm:" + net.mid), code = Array.from({ length: LEN }, () => rnd() * COL.length | 0);
+      const TL = Arena.mod("turbo") ? 60 : 100, R = Arena.race(net, end);
+      const z = document.createElement("div"); z.className = "gz mm";
+      z.innerHTML = '<div class="big-msg">Connexion…</div><div class="mm-hist"></div><div class="mm-cur"></div>' +
+        '<div class="mm-pal">' + COL.map((c, i) => `<button data-c="${i}" style="background:${c}" disabled></button>`).join("") + "</div>" +
+        '<button class="mm-ok" disabled>Valider</button><div class="lbl"><span class="mm-t"></span><span class="mm-op">Adversaire : 0 essai</span></div>';
+      el.append(z);
+      const msg = z.querySelector(".big-msg"), hist = z.querySelector(".mm-hist"), cur = z.querySelector(".mm-cur"), ok = z.querySelector(".mm-ok");
+      const pal = [...z.querySelectorAll(".mm-pal button")], tEl = z.querySelector(".mm-t"), oEl = z.querySelector(".mm-op");
+      let g = Array(LEN).fill(null), tries = 0, state = 0, t0 = 0, iv, cd;
+      const draw = () => { cur.innerHTML = Array.from({ length: LEN }, (_, i) => `<i data-i="${i}" style="background:${g[i] != null ? COL[g[i]] : "transparent"}"></i>`).join(""); ok.disabled = state != 2 || g.includes(null) };
+      const dot = c => `<i style="background:${COL[c]}"></i>`;
+      pal.forEach(b => b.onclick = () => { if (state != 2) return; const k = g.indexOf(null); if (k >= 0) g[k] = +b.dataset.c; draw() });
+      cur.onclick = e => { const i = e.target.dataset.i; if (state != 2 || i == null) return; g[+i] = null; draw() };
+      ok.onclick = () => {
+        if (state != 2 || g.includes(null)) return;
+        const [ex, co] = fb(code, g); tries++; net.send("p", { n: tries });
+        hist.insertAdjacentHTML("afterbegin", `<div class="mm-row">${g.map(dot).join("")}<b>${"●".repeat(ex)}${"○".repeat(co)}</b></div>`);
+        g = Array(LEN).fill(null); draw();
+        if (ex == LEN) { state = 3; pal.forEach(b => b.disabled = true); msg.textContent = "Trouvé ! Vérification…"; clearInterval(iv); R.done(Math.round(performance.now() - t0)) }
+      };
+      const begin = () => {
+        cd = Arena.countdown(c => msg.textContent = "Prêt… " + c, () => {
+          state = 2; msg.textContent = "Trouve le code !"; pal.forEach(b => b.disabled = false); draw(); t0 = performance.now();
+          iv = setInterval(() => {
+            const left = TL - (performance.now() - t0) / 1000; tEl.textContent = "⏱ " + Math.max(0, Math.ceil(left)) + " s";
+            if (left <= 0 && state == 2) { state = 3; clearInterval(iv); pal.forEach(b => b.disabled = true); msg.textContent = "Temps écoulé…"; R.fail() }
+          }, 250);
+        });
+      };
+      net.on("p", p => oEl.textContent = "Adversaire : " + p.n + " essai" + (p.n > 1 ? "s" : ""));
+      Arena.syncStart(net, begin); draw();
+      return () => { state = 9; clearInterval(iv); cd && cd(); R.stop() };
+    }
+  });
+})();
+
+/* ===== games/simon/simon.js ===== */
+/* Simon — mémorise et rejoue la suite de couleurs (même suite pour les 2 joueurs).
+   Score = niveaux réussis. Tombe à la première erreur ; 70 s maximum. Si l'adversaire est déjà tombé
+   plus bas que ton niveau, tu gagnes tout de suite. */
+(() => {
+  const COL = ["#ff4d4d", "#3ddc84", "#4d8bff", "#ffd43b"], MAXL = 30, CAP = 70;
+  Arena.register({
+    id: "simon", cat: "cerveau", name: "Simon", icon: "🎹", native: 1, net: 1,
+    hint: "Regarde la suite de couleurs puis rejoue-la · le plus haut niveau gagne",
+    start(el, end, net) {
+      const rnd = Arena.rng("simon:" + net.mid), seq = Array.from({ length: MAXL }, () => rnd() * 4 | 0);
+      const SP = Arena.mod("turbo") ? 320 : 560, S = Arena.duelScore(net, end);
+      const z = document.createElement("div"); z.className = "gz sm";
+      z.innerHTML = '<div class="big-msg">Connexion…</div><div class="sm-pads">' + COL.map((c, i) => `<button data-k="${i}" style="--c:${c}" disabled></button>`).join("") + '</div><div class="lbl"><span class="sm-l">Niveau 0</span><span class="sm-o"></span></div>';
+      el.append(z);
+      const msg = z.querySelector(".big-msg"), pads = [...z.querySelectorAll(".sm-pads button")], lEl = z.querySelector(".sm-l"), oEl = z.querySelector(".sm-o");
+      let L = 0, comp = 0, idx = 0, input = 0, tms = [], cd, chk;
+      const T = (f, t) => { const x = setTimeout(f, t); tms.push(x); return x };
+      const flash = k => { pads[k].classList.add("on"); T(() => pads[k].classList.remove("on"), SP * .6) };
+      const finish = n => { if (S.has()) return; input = 0; pads.forEach(b => b.disabled = true); msg.textContent = n > 0 ? `Niveau ${n} atteint · en attente de l’adversaire…` : "Raté dès le début… en attente"; S.submit(n) };
+      const show = () => {
+        L++; idx = 0; input = 0; lEl.textContent = "Niveau " + L; pads.forEach(b => b.disabled = true); msg.textContent = "Regarde…";
+        seq.slice(0, L).forEach((k, i) => T(() => flash(k), 500 + i * SP));
+        T(() => { input = 1; pads.forEach(b => b.disabled = false); msg.textContent = "À toi !" }, 500 + L * SP);
+      };
+      pads.forEach(b => b.onpointerdown = e => {
+        e.preventDefault(); if (!input || S.has()) return; const k = +b.dataset.k; flash(k);
+        if (k != seq[idx]) return finish(L - 1);
+        if (++idx == L) { input = 0; comp = L; if (L >= MAXL || (S.opp() != null && L > S.opp())) return finish(L); T(show, 700) }
+      });
+      const begin = () => {
+        cd = Arena.countdown(c => msg.textContent = "Prêt… " + c, () => {
+          show(); T(() => finish(comp), CAP * 1000);
+          chk = setInterval(() => { const o = S.opp(); if (o != null) { oEl.textContent = "Adversaire : niveau " + o; if (!S.has() && comp > o) finish(comp) } }, 400);
+        });
+      };
+      Arena.syncStart(net, begin);
+      return () => { tms.forEach(clearTimeout); clearInterval(chk); cd && cd(); S.stop() };
+    }
+  });
+})();
+
+/* ===== games/memory/memory.js ===== */
+/* Memory — 10 paires, tour par tour. Une paire trouvée = on rejoue.
+   Le plateau est mélangé avec l'id du match comme graine : identique chez les 2 joueurs. */
+(() => {
+  const W = 5, H = 4, E = ["🍕","🚀","🐙","🎸","🌵","🦊","🍩","⚽","🔮","🐢"];
+  const G = {
+    id: "memory", cat: "cerveau", name: "Memory", icon: "🧠", w: W, h: H, tap: 1, bg: "b", fs: "min(11vw,46px)",
+    init: seed => ({ d: Arena.shuffle([...E, ...E], Arena.rng("memory:" + seed)), m: Array(W * H).fill(-1), up: [], sc: [0, 0], t: 0 }),
+    moves: s => s.d.map((_, i) => i).filter(i => s.m[i] < 0 && !(s.up.length == 1 && s.up[0] == i)).map(i => [i, i]),
+    play: (s, m) => {
+      const i = m[1], n = { d: s.d, m: [...s.m], up: s.up.length == 2 ? [] : [...s.up], sc: [...s.sc], t: s.t };
+      n.up.push(i);
+      if (n.up.length == 2) {
+        const [a, b] = n.up;
+        if (s.d[a] == s.d[b]) { n.m[a] = n.m[b] = n.t; n.sc[n.t]++; n.up = [] }
+        else n.t = 1 - n.t;                       // raté : les 2 cartes restent visibles jusqu'au prochain clic
+      }
+      return n;
+    },
+    over: s => s.m.every(v => v >= 0) ? (s.sc[0] == s.sc[1] ? "d" : s.sc[0] > s.sc[1] ? 0 : 1) : null,
+    cell: (s, i) => s.m[i] >= 0 ? [s.d[i], "mt" + s.m[i]] : s.up.includes(i) ? [s.d[i], "mu"] : ["?", "mh"],
+    status: (s, side) => "paires : toi " + s.sc[side] + " – " + s.sc[1 - side]
+  };
+  Arena.register(Arena.boardGame(G));
+})();
+
+/* ===== games/chess/chess.js ===== */
+/* Échecs — dame auto à la promotion, pas de roque ni de prise en passant. */
+(()=>{
+const N=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],R=[[1,0],[-1,0],[0,1],[0,-1]],B=[[1,1],[1,-1],[-1,1],[-1,-1]];
+function pm(b,t){const m=[],me=q=>(q<'a')===(t==0);for(let i=0;i<64;i++){const p=b[i];if(!p||!me(p))continue;const k=p.toLowerCase(),x=i%8,y=i>>3;
+const tr=(dx,dy,rep)=>{let nx=x+dx,ny=y+dy;while(nx>=0&&nx<8&&ny>=0&&ny<8){const j=ny*8+nx,q=b[j];if(q){if(!me(q))m.push([i,j]);break}m.push([i,j]);if(!rep)break;nx+=dx;ny+=dy}};
+if(k=='p'){const d=t==0?-1:1,j=i+d*8;if(!b[j]){m.push([i,j]);if(y==(t==0?6:1)&&!b[j+d*8])m.push([i,j+d*8])}for(const dx of[-1,1]){const nx=x+dx;if(nx>=0&&nx<8){const q=b[j+dx];if(q&&!me(q))m.push([i,j+dx])}}}
+else{const ds=k=='n'?N:k=='k'?[...R,...B]:k=='b'?B:k=='r'?R:[...B,...R];ds.forEach(([dx,dy])=>tr(dx,dy,k!='n'&&k!='k'))}}return m}
+const cap=(b,[f,t])=>{const c=[...b];let p=c[f];if(p=='P'&&t<8)p='Q';if(p=='p'&&t>55)p='q';c[t]=p;c[f]=0;return c};
+const CH={id:"chess",name:"Échecs",icon:"♟",w:8,h:8,sq:1,flip:1,
+init:()=>({b:[..."rnbqkbnrpppppppp",...Array(32).fill(0),..."PPPPPPPPRNBQKBNR"],t:0,n:0}),
+moves:s=>pm(s.b,s.t).filter(m=>{const c=cap(s.b,m),k=c.indexOf(s.t?'k':'K');return!pm(c,1-s.t).some(a=>a[1]==k)}),
+play:(s,m)=>({b:cap(s.b,m),t:1-s.t,n:s.n+1}),
+over:(s,mv)=>!mv.length?(pm(s.b,1-s.t).some(a=>s.b[a[1]]==(s.t?'k':'K'))?1-s.t:'d'):s.n>150?'d':null,
+cell:(s,i)=>{const p=s.b[i];return p?[['♚','♛','♜','♝','♞','♟\uFE0E']['kqrbnp'.indexOf(p.toLowerCase())],p<'a'?'pw':'pb']:['','']}};
+Arena.register(Arena.boardGame(CH));
+})();
+
+/* ===== games/checkers/checkers.js ===== */
+/* Dames — prise obligatoire, rafles, dames « volantes » non incluses. */
+(()=>{
+function ck(s,i,jo){const p=s.b[i],me=p.toLowerCase(),fw=me=='o'?-1:1,x=i%8,y=i>>3,o=[];
+for(const dy of[-1,1])for(const dx of[-1,1]){if(p==me&&dy!=fw)continue;const ax=x+dx,ay=y+dy;if(ax<0||ax>7||ay<0||ay>7)continue;const a=ay*8+ax,q=s.b[a];
+if(!q){if(!jo)o.push([i,a])}else if(q.toLowerCase()!=me){const bx=ax+dx,by=ay+dy;if(bx>=0&&bx<8&&by>=0&&by<8&&!s.b[by*8+bx])o.push([i,by*8+bx,a])}}return o}
+const CK={id:"checkers",name:"Dames",icon:"⛀",w:8,h:8,sq:1,flip:1,
+init:()=>{const b=Array(64).fill(0);for(let i=0;i<64;i++)if((i%8+(i>>3))%2){if(i>>3<3)b[i]='x';if(i>>3>4)b[i]='o'}return{b,t:0,c:null,n:0}},
+moves:s=>{let o=[];(s.c!=null?[s.c]:s.b.map((p,i)=>p&&(p.toLowerCase()=='o'?0:1)==s.t?i:-1).filter(i=>i>=0)).forEach(i=>o.push(...ck(s,i)));const j=o.filter(m=>m[2]!=null);return j.length?j:o},
+play:(s,m)=>{const b=[...s.b];let p=b[m[0]],pr=0;b[m[0]]=0;if(m[2]!=null)b[m[2]]=0;const r=m[1]>>3;if(p=='o'&&r==0){p='O';pr=1}if(p=='x'&&r==7){p='X';pr=1}b[m[1]]=p;
+const n={b,t:s.t,c:null,n:s.n+1};if(m[2]!=null&&!pr&&ck(n,m[1],1).length)n.c=m[1];else n.t=1-s.t;return n},
+over:(s,mv)=>!mv.length?1-s.t:s.n>120?'d':null,
+cell:(s,i)=>{const p=s.b[i];return p?[p<'a'?'♚':'●',p.toLowerCase()=='o'?'pw':'pb']:['','']}};
+Arena.register(Arena.boardGame(CK));
+})();
+
+/* ===== games/connect4/connect4.js ===== */
+/* Puissance 4 */
+(()=>{
+const C4={id:"connect4",name:"Puissance 4",icon:"🔴",w:7,h:6,drop:1,
+init:()=>({b:Array(42).fill(0),t:0}),
+moves:s=>[0,1,2,3,4,5,6].filter(c=>!s.b[c]).map(c=>[c,c]),
+play:(s,m)=>{const b=[...s.b];let y=5;while(b[y*7+m[1]])y--;b[y*7+m[1]]=s.t+1;return{b,t:1-s.t}},
+over:(s,mv)=>{const b=s.b;for(let y=0;y<6;y++)for(let x=0;x<7;x++){const p=b[y*7+x];if(!p)continue;for(const[dx,dy]of[[1,0],[0,1],[1,1],[1,-1]]){let k=1;while(k<4){const nx=x+dx*k,ny=y+dy*k;if(nx<0||nx>6||ny<0||ny>5||b[ny*7+nx]!=p)break;k++}if(k==4)return p-1}}return mv.length?null:'d'},
+cell:(s,i)=>['●',s.b[i]?(s.b[i]==1?'r':'y'):'e']};
+Arena.register(Arena.boardGame(C4));
+})();
+
+/* ===== games/othello/othello.js ===== */
+/* Othello — le joueur sans coup passe son tour automatiquement. */
+(()=>{
+const R=[[1,0],[-1,0],[0,1],[0,-1]],B=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const fl=(b,i,p)=>{const r=[],x=i%8,y=i>>3;if(b[i])return r;for(const[dx,dy]of[...R,...B]){const c=[];let nx=x+dx,ny=y+dy;while(nx>=0&&nx<8&&ny>=0&&ny<8&&b[ny*8+nx]==3-p){c.push(ny*8+nx);nx+=dx;ny+=dy}if(c.length&&nx>=0&&nx<8&&ny>=0&&ny<8&&b[ny*8+nx]==p)r.push(...c)}return r};
+const om=(b,t)=>{const o=[];for(let i=0;i<64;i++)if(fl(b,i,t+1).length)o.push([i,i]);return o};
+const OT={id:"othello",name:"Othello",icon:"⚫",w:8,h:8,tap:1,bg:"o",
+init:()=>{const b=Array(64).fill(0);b[27]=b[36]=2;b[28]=b[35]=1;return{b,t:0}},
+moves:s=>om(s.b,s.t),
+play:(s,m)=>{const b=[...s.b],p=s.t+1;[m[1],...fl(b,m[1],p)].forEach(i=>b[i]=p);let t=1-s.t;if(!om(b,t).length)t=s.t;return{b,t}},
+over:(s,mv)=>{if(mv.length)return null;const a=s.b.filter(v=>v==1).length,c=s.b.filter(v=>v==2).length;return a==c?'d':a>c?0:1},
+cell:(s,i)=>['●',s.b[i]?(s.b[i]==1?'pb':'pw'):'e0']};
+Arena.register(Arena.boardGame(OT));
+})();
+
+/* ===== games/tictactoe/tictactoe.js ===== */
+/* Morpion 3×3 — le joueur qui commence a les ✕ */
+(() => {
+  const L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const G = {
+    id: "tictactoe", name: "Morpion", icon: "❌", w: 3, h: 3, cat: "plateau", tap: 1, bg: "b", fs: "min(24vw,90px)",
+    init: () => ({ b: Array(9).fill(0), t: 0 }),
+    moves: s => s.b.flatMap((v, i) => v ? [] : [[i, i]]),
+    play: (s, m) => { const b = [...s.b]; b[m[1]] = s.t + 1; return { b, t: 1 - s.t } },
+    over: (s, mv) => { for (const [a, b, c] of L) if (s.b[a] && s.b[a] == s.b[b] && s.b[a] == s.b[c]) return s.b[a] - 1; return mv.length ? null : "d" },
+    cell: (s, i) => s.b[i] == 1 ? ["✕", "y"] : s.b[i] == 2 ? ["◯", "pw"] : ["", "e"]
+  };
+  Arena.register(Arena.boardGame(G));
+})();
+
+/* ===== games/gomoku/gomoku.js ===== */
+/* Gomoku 13×13 — aligne 5 pions (noir commence). Le dernier coup est entouré. */
+(() => {
+  const W = 13, DIRS = [[1,0],[0,1],[1,1],[1,-1]];
+  const G = {
+    id: "gomoku", name: "Gomoku", icon: "⚪", w: W, h: W, tap: 1, bg: "gm", fs: "min(5.5vw,26px)",
+    init: () => ({ b: Array(W * W).fill(0), t: 0, l: -1 }),
+    moves: s => s.b.flatMap((v, i) => v ? [] : [[i, i]]),
+    play: (s, m) => { const b = [...s.b]; b[m[1]] = s.t + 1; return { b, t: 1 - s.t, l: m[1] } },
+    over: (s, mv) => {
+      const b = s.b;
+      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+        const p = b[y * W + x]; if (!p) continue;
+        for (const [dx, dy] of DIRS) {
+          let k = 1;
+          while (k < 5) { const nx = x + dx * k, ny = y + dy * k; if (nx < 0 || nx >= W || ny < 0 || ny >= W || b[ny * W + nx] != p) break; k++ }
+          if (k == 5) return p - 1;
+        }
+      }
+      return mv.length ? null : "d";
+    },
+    cell: (s, i) => s.b[i] ? ["●", (s.b[i] == 1 ? "pb" : "pw") + (i == s.l ? " lm" : "")] : ["", "e0"]
+  };
+  Arena.register(Arena.boardGame(G));
+})();
+
+/* ===== games/nim/nim.js ===== */
+/* Allumettes (Nim) — chacun retire 1 à 3 bougies depuis la fin ; celui qui prend la dernière PERD.
+   Le nombre de bougies de départ (15 à 18) dépend de l'id du match, donc change la stratégie gagnante. */
+(() => {
+  const G = {
+    id: "nim", cat: "plateau", name: "Allumettes", icon: "🕯", w: 6, h: 3, tap: 1, bg: "nm", fs: "min(9vw,40px)",
+    init: seed => ({ rem: 15 + (Arena.rng("nim:" + seed)() * 4 | 0), t: 0 }),
+    moves: s => { const o = []; for (let i = Math.max(0, s.rem - 3); i < s.rem; i++) o.push([i, i]); return o },
+    play: (s, m) => ({ rem: m[1], t: 1 - s.t }),
+    over: s => s.rem == 0 ? s.t : null,
+    cell: (s, i) => i < s.rem ? ["🕯", i >= s.rem - 3 ? "nmz" : "nmx"] : ["", "e0"],
+    status: s => s.rem + " bougies · prends 1 à 3 (touche la dernière du lot) · qui prend la dernière perd"
+  };
+  Arena.register(Arena.boardGame(G));
+})();
+
+/* ===== games/embeds/embeds.js ===== */
+/* Jeux externes chargés dans une iframe. Le résultat est déclaré à la main par les 2 joueurs
+   (meilleur score / meilleur temps dans le temps imparti). URL modifiable depuis l'admin, avec bouton « Tester ».
+
+   ⚠ Un site peut interdire l'iframe (en-tête X-Frame-Options / CSP frame-ancestors) : c'est son choix, pas un bug.
+   Les jeux hébergés sur GitHub Pages (*.github.io) / GitLab Pages n'envoient pas ces en-têtes : ce sont les plus sûrs.
+   beta:1 = désactivé par défaut tant qu'il n'a pas été testé (à cocher dans l'admin après le bouton « Tester »). */
+[
+  /* — actifs par défaut — */
+  { id: "2048",       name: "2048",         icon: "🔢", url: "https://gabrielecirulli.github.io/2048/",    hint: "Plus gros score · clique dans le jeu puis flèches / swipe" },
+  { id: "hextris",    name: "Hextris",      icon: "⬡",  url: "https://hextris.github.io/hextris/",         hint: "Tetris hexagonal · plus gros score · ← → pour tourner" },
+  { id: "tetris",     name: "Tetris",       icon: "🧱", url: "https://chvin.github.io/react-tetris/",      hint: "Plus gros score · flèches + espace" },
+  { id: "clumsybird", name: "Clumsy Bird",  icon: "🐦", url: "https://ellisonleao.github.io/clumsy-bird/", hint: "Flappy-like · le plus de tuyaux franchis · clic / espace" },
+  { id: "astray",     name: "Astray",       icon: "🔮", url: "https://wwwtyro.github.io/Astray/",          hint: "Labyrinthe 3D · le plus de niveaux / le meilleur temps · flèches" },
+  { id: "tower",      name: "Tower Game",   icon: "🏗", url: "https://iamkun.github.io/tower_game/",       hint: "Empile les blocs · la plus haute tour · clic / tap au bon moment" },
+  { id: "skifree",    name: "SkiFree",      icon: "⛷",  url: "https://basicallydan.github.io/skifree.js/", hint: "Descends le plus loin sans tomber · flèches · fuis le yéti !" },
+
+  /* — à tester d'abord (admin → Tester) — */
+  { id: "ngon",       name: "n-gon",        icon: "🔷", url: "https://landgreen.github.io/n-gon/",                      hint: "Plateforme-tir physique · survis le plus longtemps", beta: 1 },
+  { id: "minigolf",   name: "Mini-golf 3D", icon: "⛳", url: "https://mgerdes.github.io/minigolf.html",                 hint: "Le moins de coups possible", beta: 1 },
+  { id: "gift",       name: "Gift Grabber", icon: "🎁", url: "https://ceva24.github.io/gift-grabber/",                  hint: "Attrape un max de cadeaux", beta: 1 },
+  { id: "exolon",     name: "Exolon",       icon: "🚀", url: "https://newagebegins.github.io/exolon/exolon.html",       hint: "Shooter rétro · plus gros score", beta: 1 },
+  { id: "spaceshoot", name: "Space Shooter", icon: "👾", url: "https://tsherif.github.io/space-shooter.c/site/",         hint: "Shooter spatial · plus gros score", beta: 1 },
+  { id: "alien",      name: "Alien Invasion", icon: "👽", url: "https://cykod.github.io/AlienInvasion/",                hint: "Shooter vertical · plus gros score", beta: 1 },
+  { id: "cat",        name: "Attrape le chat", icon: "🐱", url: "https://ganlvtech.github.io/phaser-catch-the-cat/",    hint: "Encercle le chat en un minimum de coups", beta: 1 },
+  { id: "cross",      name: "Cross the Road", icon: "🐔", url: "https://andybalaam.gitlab.io/cross-the-road/",          hint: "Traverse le plus de fois possible", beta: 1 },
+  { id: "enduro",     name: "Enduro",       icon: "🏎", url: "https://rafaelcastrocouto.github.io/enduro/",             hint: "Course · double le plus de voitures", beta: 1 },
+  { id: "asdf",       name: "ASDF",         icon: "🏃", url: "https://timpietrusky.github.io/asdf/",                    hint: "Sprint au clavier (QWOP-like) · le plus loin · ordinateur", beta: 1 },
+  { id: "lichess",    name: "Puzzles d’échecs", icon: "♞", url: "https://lichess.org/training/frame?theme=brown&bg=dark", hint: "Résous plus de problèmes que l’adversaire", beta: 1 },
+  { id: "krunker",    name: "Krunker",      icon: "🔫", url: "https://www.gameflare.com/embed/krunkerio/",              hint: "FPS · crée une partie privée et partage le code", beta: 1 },
+  { id: "1v1lol",     name: "1v1.LOL",      icon: "🧱", url: "https://1v1.lol/",                                        hint: "Mode Party (salon privé) pour le duel", beta: 1 }
+].forEach(g => Arena.register({ ...g, cat: "externe", embed: 1 }));
+
+Arena.loadGames = () => Promise.resolve();   /* tous les jeux sont déjà inclus dans ce fichier */
+/* Couche temps réel (Supabase) côté joueur : auth anonyme, classement, matchmaking, canal de jeu. */
+Arena.startLive = () => {
+  const sb = Arena.makeClient({ realtime: { params: { eventsPerSecond: 30 } } });
+  if (!sb) return null;
+  const L = { sb, uid: null, done: new Set(), poll: null, busy: 0 };
+
+  L.refresh = async () => {
+    const { data } = await sb.from("players").select("*").order("score", { ascending: false });
+    if (!data) return;
+    Arena.players = data.map(r => ({ id: r.id, name: r.pseudo, s: r.score, w: r.wins, l: r.losses, d: r.draws, me: r.id == L.uid }));
+    Arena.me = Arena.players.find(p => p.me) || Arena.me; Arena.emit();
+  };
+  L.sync = async () => { const { data } = await sb.from("settings").select("*"); Arena.readSettings(data) };
+
+  /* retourne un message d'erreur, ou null si tout va bien */
+  L.login = async pseudo => {
+    let { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      const r = await sb.auth.signInAnonymously();
+      if (r.error) return "Connexion impossible : " + r.error.message;
+      session = r.data.session;
+    }
+    L.uid = session.user.id;
+    const j = await sb.rpc("join_arena", { p_pseudo: pseudo });
+    await L.refresh(); await L.sync();
+    sb.channel("lb").on("postgres_changes", { event: "*", schema: "public", table: "players" }, L.refresh).subscribe();
+    setInterval(L.sync, 5000);
+    return j.error ? j.error.message : null;
+  };
+
+  L.report = (g, k) => { L.done.add(g.mid); sb.rpc("report_result", { p_match: g.mid, p_result: k }).then(L.refresh) };
+
+  /* cherche un match tant que can() est vrai ; cb(match) une fois trouvé. Retourne stop() */
+  L.findMatch = (can, cb) => {
+    clearInterval(L.poll);
+    const tick = async () => {
+      if (L.busy || !can()) return; L.busy = 1;
+      try {
+        const since = new Date(Date.now() - 6 * 6e4).toISOString();
+        const { data } = await sb.from("matches").select("*").eq("status", "playing").gt("created_at", since).order("created_at", { ascending: false }).limit(5);
+        let m = (data || []).find(x => !L.done.has(x.id));
+        if (!m) { const r = await sb.rpc("find_match"); if (r.data) m = (await sb.from("matches").select("*").eq("id", r.data).single()).data }
+        if (m && can()) { clearInterval(L.poll); cb(m) }
+      } catch (e) { }
+      L.busy = 0;
+    };
+    tick(); L.poll = setInterval(tick, 1800);
+    return () => clearInterval(L.poll);
+  };
+
+  /* canal de jeu d'un match : net.send(event, payload) / net.on(event, fn) ; "ready" = les 2 joueurs sont connectés.
+     Événements réservés : hi, ack, ready. Un seul handler par événement. */
+  L.net = F => {
+    const ch = sb.channel("m:" + F.mid, { config: { broadcast: { self: false } } }), h = {}, snd = (e, p) => ch.send({ type: "broadcast", event: e, payload: p || {} });
+    let up = 0, closed = 0;
+    const ok = () => { if (!up) { up = 1; h.ready && h.ready() } };
+    ch.on("broadcast", { event: "*" }, m => { const e = m.event; if (e == "hi") { snd("ack"); ok() } else if (e == "ack") ok(); h[e] && h[e](m.payload) })
+      .subscribe(st => { if (st == "SUBSCRIBED") snd("hi") });
+    return {
+      side: F.side, mid: F.mid, send: snd,
+      on: (e, f) => { h[e] = f }, has: e => !!h[e],
+      close: () => { if (closed) return; closed = 1; setTimeout(() => sb.removeChannel(ch), 1500) }
+    };
+  };
+  return L;
+};
+
+/* Accueil : on ne peut entrer dans l'arène qu'avec un pseudo valide. */
+Arena.page("home", () => {
+  const saved = cleanName(ls.get("arena_name"));
+  const nm = $("#nm"), err = $("#err");
+  if (saved) {
+    nm.value = saved;
+    const c = $("#cont"); c.hidden = false; c.textContent = "Continuer en tant que « " + saved + " »";
+    c.onclick = () => Arena.go("arena");
+  }
+  $("#f").onsubmit = e => {
+    e.preventDefault();
+    const v = cleanName(nm.value);
+    if (!v) { err.textContent = "Pseudo invalide : 2 à 14 caractères (lettres, chiffres, espace, _ . -)"; nm.focus(); return }
+    ls.set("arena_name", v);
+    Arena.go("arena");
+  };
+  nm.oninput = () => err.textContent = "";
+});
+
+/* Page arène : lobby, matchmaking, tirage du jeu, déroulé d'une partie, minuteur, classement, modificateurs. */
+Arena.page("arena", () => {
+  const A = { paused: true, g: null, over: false, end: 0, streak: 0, cfgId: null };
+  const PTS = CFG.PTS, MED = ["🥇", "🥈", "🥉"];
+  let LIVE = null;
+
+  const modal = h => { $("#ovc").innerHTML = h; $("#ov").hidden = false };
+  const lobbyMsg = t => $("#ls").textContent = t;
+  const showGames = () => { $("#games").textContent = "Jeux en rotation : " + Arena.enabled().map(g => g.icon + " " + g.name).join(" · ") };
+  const cleanup = g => { try { g.stop && g.stop() } catch (e) { console.error(e) } g.netc && g.netc.close() };
+  let tt; const toast = t => { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 4500) };
+  const renderScore = () => { $("#sc").textContent = (Arena.me ? Arena.me.s + " pts" : "") + (A.streak >= 2 ? "  🔥" + A.streak : "") };
+
+  /* ---------- classement ---------- */
+  Arena.onRanking(b => {
+    $("#lb").innerHTML = b.map((p, i) => `<li class="${p.me ? "me" : ""}"><span class="n">${MED[i] || i + 1}</span><span class="nm">${esc(p.name)}<br><small>${p.w}V ${p.d}N ${p.l}D</small></span><span class="p">${p.s}</span></li>`).join("");
+    renderScore();
+  });
+
+  /* ---------- bannière : nom de l'arène, thème, modificateurs ---------- */
+  function applyCfg() {
+    const c = Arena.cfg, th = Arena.themeOf(c.theme), f = Arena.byId[c.forced];
+    const mods = c.mods.map(id => Arena.MODS.find(m => m.id == id)).filter(Boolean);
+    const chips = [...mods.map(m => `<span class="chip">${m.icon} ${esc(m.name)}</span>`), c.theme ? `<span class="chip">${th.icon} ${esc(th.name)}</span>` : "", f ? `<span class="chip">📌 ${esc(f.name)} imposé</span>` : ""].join("");
+    const b = $("#banner"); b.hidden = !(c.name || chips);
+    b.innerHTML = `<b>${esc(c.name || "Arène")}</b><div class="chips">${chips}</div>` + mods.map(m => `<small>${m.icon} <b>${esc(m.name)}</b> : ${esc(m.desc)}</small>`).join("");
+    document.body.classList.toggle("disco", Arena.mod("disco"));
+    if (A.cfgId !== null && A.cfgId != c.id && c.id) toast("🚀 Nouvelle arène" + (c.name ? " : " + c.name : "") + " !");
+    A.cfgId = c.id; showGames();
+  }
+  Arena.hooks.cfg = applyCfg;
+
+  /* ---------- durée de l'arène (la valeur serveur fait foi) ---------- */
+  A.end = +ls.get("arena_end") || 0;
+  if (A.end < Date.now()) { A.end = Date.now() + CFG.ARENA_MIN * 6e4; ls.set("arena_end", A.end) }
+  const resetUI = msg => { A.over = false; A.paused = true; A.streak = 0; renderScore(); $("#ov").hidden = true; $("#play").hidden = true; $("#lobby").hidden = false; $("#jn").hidden = false; lobbyMsg(msg); showGames() };
+  Arena.hooks.arenaEnd = t => { if (t != A.end) { A.end = t; ls.set("arena_end", t); if (A.over && t > Date.now()) resetUI("Nouvelle arène prête !") } };
+
+  setInterval(() => {
+    const left = (A.end - Date.now()) / 1e3;
+    $("#tm").textContent = A.over ? "Terminée" : "⏱ " + mmss(left);
+    if (left <= 0 && !A.over) return endArena();
+    const g = A.g;
+    if (g && g.started && g.G.embed && !g.over && !g.dec) { if (--g.t <= 0) declare(); else { const s = $("#stt"); if (s) s.textContent = g.G.hint + " ⏳ " + mmss(g.t) } }
+  }, 1000);
+
+  function endArena() {
+    A.over = true; if (A.g) cleanup(A.g); A.g = null; $("#box").innerHTML = "";
+    const top = Arena.ranking().slice(0, 3);
+    if (top[0] && top[0].me) confetti();
+    modal(`<div class="big">🏆</div><h3>Arène terminée</h3>${top.map((p, i) => `<p>${MED[i]} <b>${esc(p.name)}</b> — ${p.s} pts</p>`).join("")}<button id="nw">Fermer</button>`);
+    $("#nw").onclick = () => { $("#ov").hidden = true; $("#play").hidden = true; $("#lobby").hidden = false; $("#jn").hidden = true; lobbyMsg("Arène terminée. L’admin doit en lancer une nouvelle.") };
+  }
+
+  /* ---------- matchmaking ---------- */
+  function queue() {
+    if (A.over || A.paused || !LIVE) return;
+    $("#lobby").hidden = false; $("#play").hidden = true; $("#jn").hidden = true; lobbyMsg("🔎 Recherche d’un adversaire…");
+    LIVE.findMatch(() => !A.over && !A.paused && !A.g, onMatch);
+  }
+
+  /* tirage animé du jeu (machine à sous), puis départ */
+  function intro(G, opp, cb) {
+    const list = Arena.enabled(); let i = 0;
+    modal('<p class="mut" style="margin:0">Tirage du jeu…</p><div class="big" id="slot">🎲</div><h3 id="sn">&nbsp;</h3><p id="sh" class="mut"></p>');
+    const iv = setInterval(() => { $("#slot").textContent = list[i++ % list.length].icon }, 70);
+    setTimeout(() => { clearInterval(iv); const s = $("#slot"); if (!s) return; s.textContent = G.icon; $("#sn").textContent = G.name + " · vs " + opp.name; $("#sh").textContent = G.hint || "" }, 1100);
+    setTimeout(() => { clearInterval(iv); if (!A.over) $("#ov").hidden = true; cb() }, 3300);
+  }
+
+  async function onMatch(m) {
+    await Promise.all([LIVE.sync(), LIVE.refresh()]);          // même config + même liste de joueurs que l'adversaire
+    if (A.over || A.paused || A.g) return;
+    const side = m.p1 == LIVE.uid ? 0 : 1, oid = side ? m.p1 : m.p2;
+    const opp = Arena.players.find(p => p.id == oid) || { name: "Adversaire" };
+    const G = Arena.pick(m.id);                                 // déterministe : identique chez les 2 joueurs
+    const g = A.g = { G, opp, mid: m.id, side, over: 0, started: 0, t: Arena.mod("rush") ? 90 : CFG.EMB_SEC };
+    $("#lobby").hidden = true; $("#play").hidden = false; $("#box").innerHTML = ""; $("#st").textContent = "";
+    $("#gn").textContent = G.icon + " " + G.name; $("#op").textContent = "vs " + opp.name; $("#dc").hidden = !G.embed;
+    intro(G, opp, () => { if (A.g === g && !g.over && !A.over) launchGame(g) });
+  }
+
+  function launchGame(g) {
+    const { G } = g, box = $("#box"); g.started = 1;
+    try {
+      if (G.embed) return mountEmbed(G, box);
+      const net = G.net ? LIVE.net({ mid: g.mid, side: g.side }) : null; g.netc = net;
+      $("#st").textContent = G.hint || "";
+      g.stop = G.start(box, k => finish(k), net);
+      if (net && !net.has("rs")) net.on("rs", () => finish("w", "L’adversaire a abandonné"));
+    } catch (e) { console.error(e); finish("d", "Erreur du jeu : match nul") }
+  }
+
+  function mountEmbed(G, box) {
+    const url = Arena.embedUrl(G);
+    if (!/^https:\/\//.test(url)) { $("#st").textContent = "Pas d’URL pour ce jeu : match nul"; return setTimeout(() => finish("d"), 1500) }
+    const f = document.createElement("iframe");
+    f.src = url; f.allow = "fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"; f.allowFullscreen = true; f.referrerPolicy = "no-referrer";
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-modals");   // pas de allow-top-navigation : l'iframe ne peut pas rediriger la page
+    box.append(f);
+    const st = $("#st"); st.innerHTML = '<span id="stt"></span><br>Écran noir ? Le site bloque peut-être l’iframe : <a target="_blank" rel="noopener">ouvrir dans un onglet</a>';
+    $("#stt").textContent = G.hint || ""; st.querySelector("a").href = url;
+  }
+
+  /* ---------- fin de partie ---------- */
+  function declare() {
+    const g = A.g; if (!g || g.over || g.dec) return; g.dec = 1;
+    modal(`<h3>Qui a gagné ?</h3><button data-k="w">🏆 J’ai gagné</button><button data-k="l">😅 ${esc(g.opp.name)} a gagné</button><button class="g" data-k="d">🤝 Match nul</button>`);
+    $("#ovc").onclick = e => { const k = e.target.dataset.k; if (!k) return; $("#ovc").onclick = null; finish(k) };
+  }
+
+  function finish(k, note) {
+    const g = A.g; if (!g || g.over) return; g.over = 1;
+    cleanup(g); $("#box").innerHTML = ""; LIVE && LIVE.report(g, k);
+    A.streak = k == "w" ? A.streak + 1 : k == "l" ? 0 : A.streak; renderScore();
+    if (k == "w" || (Arena.mod("disco") && k != "l")) confetti();
+    const t = { w: ["Victoire !", "win"], l: ["Défaite", "lose"], d: ["Match nul", ""] }[k];
+    modal(`<div class="big ${t[1]}">${PTS[k] > 0 ? "+" : "−"}${Math.abs(PTS[k])}</div><p><b>${t[0]}</b> contre ${esc(g.opp.name)}${A.streak >= 2 && k == "w" ? "<br>🔥 Série de " + A.streak + " victoires !" : ""}${note ? "<br><small>" + esc(note) + "</small>" : ""}<br>Prochaine partie dans un instant…</p>`);
+    setTimeout(() => { if (!A.over) $("#ov").hidden = true; A.g = null; queue() }, 2800);
+  }
+
+  $("#dc").onclick = declare;
+  $("#rs").onclick = () => {
+    const g = A.g; if (!g || g.over || !g.started) return;
+    if (g.G.embed) return declare();
+    if (confirm("Abandonner la partie ? (−1 pt)")) { g.netc && g.netc.send("rs"); finish("l") }
+  };
+  $("#jn").onclick = () => { A.paused = false; queue() };
+
+  /* ---------- démarrage ---------- */
+  (async function main() {
+    const name = cleanName(ls.get("arena_name"));
+    if (!name) return Arena.go("home");                          // pas de pseudo = retour à l'accueil
+    $("#who").textContent = name;
+    $("#chg").onclick = () => { ls.set("arena_name", ""); Arena.go("home") };
+    $("#jn").hidden = true; lobbyMsg("Chargement…");
+    LIVE = Arena.startLive();
+    await Arena.loadGames();
+    const err = LIVE ? await LIVE.login(name) : "Supabase non configuré : renseigne assets/js/config.js";
+    applyCfg(); showGames();
+    if (err) return lobbyMsg("⚠ " + err);
+    lobbyMsg("Rejoins l’arène : tu es apparié automatiquement, partie après partie, sur un jeu tiré au hasard.");
+    $("#jn").hidden = false;
+  })();
+});
+
+/* Panel admin. L'accès repose sur Supabase Auth (pseudo + mot de passe) ET sur le rôle 'admin' de la table
+   profiles, vérifié côté serveur. Session séparée de celle des joueurs (storageKey dédiée). */
+Arena.page("admin", async () => {
+  const msg = $("#amsg");
+  const sb = Arena.makeClient({ auth: { storageKey: "sb-arena-admin", persistSession: true, autoRefreshToken: true } });
+  if (!sb) { msg.textContent = "Supabase non configuré (assets/js/config.js)"; $("#alg").disabled = true; return }
+  await Arena.loadGames();
+
+  const toEmail = p => p.toLowerCase().replace(/[^a-z0-9]/g, "") + "@" + CFG.ADMIN_DOMAIN;
+  let ft; const flash = (t, bad) => { const f = $("#flash"); f.textContent = t; f.className = bad ? "bad" : ""; f.hidden = false; clearTimeout(ft); ft = setTimeout(() => f.hidden = true, 4500) };
+  const isAdmin = async user => { const r = await sb.from("profiles").select("role").eq("id", user.id).single(); return !r.error && r.data && r.data.role == "admin" };
+  /* écrit une clé de la table settings ; renvoie true/false (et affiche l'erreur sauf si quiet) */
+  const save = async (key, value, quiet) => {
+    const { error } = await sb.from("settings").upsert({ key, value });
+    if (error) { flash("Refusé (" + key + ") : " + error.message + " — voir supabase/admin_policies.sql", 1); return false }
+    if (!quiet) flash("Enregistré"); return true;
+  };
+
+  $("#ahome").onclick = e => { e.preventDefault(); Arena.go("home") };
+
+  /* ---------- connexion ---------- */
+  $("#lf").onsubmit = async e => {
+    e.preventDefault(); msg.textContent = "";
+    const p = $("#apn").value.trim(), w = $("#apw").value;
+    if (!p || !w) return msg.textContent = "Pseudo et mot de passe requis";
+    $("#alg").disabled = true;
+    const { data, error } = await sb.auth.signInWithPassword({ email: toEmail(p), password: w });
+    $("#alg").disabled = false;
+    if (error) return msg.textContent = error.status ? "Identifiants invalides" : "Supabase injoignable : " + error.message;
+    if (!await isAdmin(data.user)) { await sb.auth.signOut(); return msg.textContent = "Accès refusé : compte non admin" }
+    $("#apw").value = ""; openPanel(p);
+  };
+  $("#alo").onclick = async () => { await sb.auth.signOut(); location.reload() };
+
+  /* reprise de session */
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && await isAdmin(session.user)) openPanel((session.user.email || "").split("@")[0]);
+
+  /* ---------- panel ---------- */
+  async function openPanel(label) {
+    $("#login").hidden = true; $("#panel").hidden = false; $("#ainf").textContent = "Connecté : " + label;
+    await loadSettings(); renderLaunch(); renderGames(); renderUrls(); loadPlayers(); setInterval(renderStatus, 1000);
+  }
+  async function loadSettings() { const { data } = await sb.from("settings").select("*"); Arena.readSettings(data) }
+
+  /* ---------- lancer une arène ---------- */
+  function renderLaunch() {
+    $("#ath").innerHTML = Arena.THEMES.map(t => `<option value="${esc(t.id)}">${t.icon} ${esc(t.name)}</option>`).join("");
+    $("#afo").innerHTML = '<option value="">Aucun (tirage au sort)</option>' + Arena.games.filter(g => !g.embed || Arena.playable(g)).map(g => `<option value="${esc(g.id)}">${esc(g.icon)} ${esc(g.name)}</option>`).join("");
+    $("#amd").innerHTML = Arena.MODS.map(m => `<label class="mod" title="${esc(m.desc)}"><input type="checkbox" data-m="${esc(m.id)}"><span>${m.icon} <b>${esc(m.name)}</b><small>${esc(m.desc)}</small></span></label>`).join("");
+    renderStatus();
+  }
+  const picked = () => [...document.querySelectorAll("#amd input:checked")].map(i => i.dataset.m);
+  const setForm = c => {
+    $("#anm").value = c.name || ""; $("#ath").value = c.theme || ""; $("#afo").value = c.forced || "";
+    document.querySelectorAll("#amd input").forEach(i => i.checked = (c.mods || []).includes(i.dataset.m));
+  };
+  $("#apre").onclick = e => {
+    const p = e.target.dataset.p; if (!p) return;
+    const pick = (a, n) => Arena.shuffle(a, Math.random).slice(0, n);
+    if (p == "none") return setForm({});
+    if (p == "party") return setForm({ name: "🎉 Soirée Disco", mods: ["disco", "turbo"] });
+    if (p == "hard") return setForm({ name: "😈 Mode difficile", mods: ["turbo", "mirror", "blitz"] });
+    if (p == "random") { const th = Math.random() < .4 ? pick(Arena.THEMES.slice(1), 1)[0].id : ""; setForm({ name: "🎲 Surprise", theme: th, mods: pick(Arena.MODS.map(m => m.id), 1 + (Math.random() * 2 | 0)) }) }
+  };
+  $("#anw").onclick = async () => {
+    const minutes = clamp(+$("#adur").value || 30, 5, 240), btn = $("#anw");
+    const cfg = { id: Date.now(), name: $("#anm").value.trim().slice(0, 40), mods: picked(), theme: $("#ath").value, forced: $("#afo").value };
+    btn.disabled = true;
+    try {
+      /* 1) remise à zéro : RPC si elle existe, sinon repli direct sur la table players */
+      const r = await sb.rpc("admin_reset_arena", { p_minutes: minutes });
+      let viaRpc = !r.error;
+      if (!viaRpc) {
+        const u = await sb.from("players").update({ score: 0, wins: 0, losses: 0, draws: 0 }).not("id", "is", null).select();
+        if (u.error) return flash("Impossible de remettre les scores à zéro : " + u.error.message + " (RPC : " + r.error.message + ")", 1);
+      }
+      /* 2) fin d'arène, 3) config (modificateurs) en dernier : c'est elle qui annonce « nouvelle arène » aux joueurs */
+      const end = new Date(Date.now() + minutes * 6e4).toISOString();
+      const okEnd = await save("arena_end", end, true);
+      if (!okEnd && !viaRpc) return flash("Scores remis à zéro mais fin d’arène non enregistrée — voir supabase/admin_policies.sql", 1);
+      const okCfg = await save("arena_cfg", cfg, true);
+      Arena.cfg = cfg; if (okEnd) Arena.arenaEnd = Date.parse(end);
+      flash(okCfg ? "🚀 Arène lancée : " + minutes + " min" + (cfg.name ? " · " + cfg.name : "") : "Arène lancée, mais modificateurs non enregistrés (droits settings)", !okCfg);
+      renderStatus(); loadPlayers();
+    } finally { btn.disabled = false }
+  };
+  $("#aend").onclick = async () => { if (confirm("Terminer l’arène pour tout le monde ?") && await save("arena_end", new Date().toISOString(), true)) { Arena.arenaEnd = Date.now(); flash("Arène terminée"); renderStatus() } };
+  $("#aplus").onclick = async () => { const t = new Date(Math.max(Date.now(), Arena.arenaEnd || 0) + 5 * 6e4); if (await save("arena_end", t.toISOString(), true)) { Arena.arenaEnd = +t; flash("+5 minutes"); renderStatus() } };
+  function renderStatus() {
+    const c = Arena.cfg, left = ((Arena.arenaEnd || 0) - Date.now()) / 1e3, th = Arena.themeOf(c.theme);
+    const mods = c.mods.map(id => Arena.MODS.find(m => m.id == id)).filter(Boolean).map(m => m.icon + " " + m.name);
+    $("#astat").innerHTML = (Arena.arenaEnd && left > 0 ? `<b class="ok">En cours</b> · reste ${mmss(left)}` : "<b>Aucune arène en cours</b>") + (c.id ? ` · ${esc(c.name || "sans nom")}${c.theme ? " · " + th.icon + " " + esc(th.name) : ""}${c.forced && Arena.byId[c.forced] ? " · 📌 " + esc(Arena.byId[c.forced].name) : ""}${mods.length ? " · " + esc(mods.join(", ")) : ""}` : "");
+  }
+
+  /* ---------- jeux actifs (groupés par catégorie) ---------- */
+  function renderGames() {
+    $("#agm").innerHTML = Arena.THEMES.slice(1).map(t => {
+      const l = Arena.games.filter(g => g.cat == t.id); if (!l.length) return "";
+      return `<div class="grp"><h3>${t.icon} ${esc(t.name.replace("Soirée ", ""))}</h3><div class="adm-games">${l.map(g => `<label><input type="checkbox" data-g="${esc(g.id)}" ${Arena.isOff(g) ? "" : "checked"}>${esc(g.icon)} ${esc(g.name)}${g.beta ? ' <span class="beta">à tester</span>' : ""}</label>`).join("")}</div></div>`;
+    }).join("");
+  }
+  $("#agm").onchange = async e => {
+    const id = e.target.dataset.g; if (!id) return;
+    const off = new Set(Arena.games.filter(g => Arena.isOff(g)).map(g => g.id));
+    e.target.checked ? off.delete(id) : off.add(id);
+    Arena.settings.off = off; await save("games_off", [...off]); renderLaunch();
+  };
+
+  /* ---------- URL des jeux externes + aperçu ---------- */
+  function renderUrls() {
+    $("#aurl").innerHTML = Arena.games.filter(g => g.embed).map(g => `<div class="adm-url"><span>${esc(g.icon)} ${esc(g.name)}${g.beta ? " ⚠" : ""}</span><input data-u="${esc(g.id)}" value="${esc(Arena.embedUrl(g))}" placeholder="${esc(g.url)}"><span><button class="sm g" data-v="${esc(g.id)}" title="Tester dans une iframe">👁</button> <button class="sm" data-s="${esc(g.id)}">OK</button></span></div>`).join("");
+  }
+  $("#aurl").onclick = async e => {
+    const sid = e.target.dataset.s, vid = e.target.dataset.v, id = sid || vid; if (!id) return;
+    const g = Arena.byId[id], inp = $(`#aurl input[data-u="${CSS.escape(id)}"]`), v = inp.value.trim();
+    if (v && !/^https:\/\//.test(v)) return flash("L’URL doit commencer par https://", 1);
+    if (vid) { $("#pvn").textContent = g.icon + " " + g.name; $("#pvf").src = v || g.url; $("#pv").hidden = false; return $("#pv").scrollIntoView({ behavior: "smooth", block: "center" }) }
+    const urls = { ...Arena.settings.urls };
+    if (!v || v == g.url) delete urls[id]; else urls[id] = v;
+    if (await save("embed_urls", urls)) Arena.settings.urls = urls;
+  };
+  $("#pvx").onclick = () => { $("#pvf").src = "about:blank"; $("#pv").hidden = true };
+
+  /* ---------- joueurs ---------- */
+  async function loadPlayers() {
+    const { data, error } = await sb.from("players").select("*").order("score", { ascending: false });
+    if (error) return $("#aply").textContent = error.message;
+    $("#aply").innerHTML = (data || []).map(p => `<div class="adm-ply"><span class="nm">${esc(p.pseudo)} <small>${p.score} pts</small></span><button class="g sm" data-r="${esc(p.id)}" title="Remettre à zéro">↺</button><button class="g sm" data-x="${esc(p.id)}" title="Supprimer">✕</button></div>`).join("") || '<p class="mut">Aucun joueur</p>';
+  }
+  $("#aply").onclick = async e => {
+    const r = e.target.dataset.r, x = e.target.dataset.x; if (!r && !x) return;
+    if (x && !confirm("Supprimer ce joueur ?")) return;
+    const q = sb.from("players");
+    const { data, error } = await (r ? q.update({ score: 0, wins: 0, losses: 0, draws: 0 }).eq("id", r) : q.delete().eq("id", x)).select();
+    if (error) return flash(error.message, 1);
+    if (!data || !data.length) return flash("Aucune ligne modifiée : droits manquants (voir supabase/admin_policies.sql)", 1);
+    loadPlayers();
+  };
+});
+
+(() => {
+  const v = (location.hash || "").slice(1), view = ["arena", "admin"].includes(v) ? v : "home";
+  document.getElementById("view-" + view).hidden = false;
+  document.title = view == "admin" ? "Admin · Arène des potes" : "Arène des potes";
+  Arena.pages[view]();
+})();
+</script>
+</body></html>
