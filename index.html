@@ -1166,7 +1166,6 @@ Arena.register(Arena.boardGame(OT));
 
   /* — à tester d'abord (admin → Tester) — */
   { id: "ngon",       name: "n-gon",        icon: "🔷", url: "https://landgreen.github.io/n-gon/",                      hint: "Plateforme-tir physique · survis le plus longtemps", beta: 1 },
-  { id: "minigolf",   name: "Mini-golf 3D", icon: "⛳", url: "https://mgerdes.github.io/minigolf.html",                 hint: "Le moins de coups possible", beta: 1 },
   { id: "gift",       name: "Gift Grabber", icon: "🎁", url: "https://ceva24.github.io/gift-grabber/",                  hint: "Attrape un max de cadeaux", beta: 1 },
   { id: "exolon",     name: "Exolon",       icon: "🚀", url: "https://newagebegins.github.io/exolon/exolon.html",       hint: "Shooter rétro · plus gros score", beta: 1 },
   { id: "spaceshoot", name: "Space Shooter", icon: "👾", url: "https://tsherif.github.io/space-shooter.c/site/",         hint: "Shooter spatial · plus gros score", beta: 1 },
@@ -1177,7 +1176,6 @@ Arena.register(Arena.boardGame(OT));
   { id: "asdf",       name: "ASDF",         icon: "🏃", url: "https://timpietrusky.github.io/asdf/",                    hint: "Sprint au clavier (QWOP-like) · le plus loin · ordinateur", beta: 1 },
   { id: "lichess",    name: "Puzzles d’échecs", icon: "♞", url: "https://lichess.org/training/frame?theme=brown&bg=dark", hint: "Résous plus de problèmes que l’adversaire", beta: 1 },
   { id: "krunker",    name: "Krunker",      icon: "🔫", url: "https://www.gameflare.com/embed/krunkerio/",              hint: "FPS · crée une partie privée et partage le code", beta: 1 },
-  { id: "1v1lol",     name: "1v1.LOL",      icon: "🧱", url: "https://1v1.lol/",                                        hint: "Mode Party (salon privé) pour le duel", beta: 1 }
 ].forEach(g => Arena.register({ ...g, cat: "externe", embed: 1 }));
 
 Arena.loadGames = () => Promise.resolve();   /* tous les jeux sont déjà inclus dans ce fichier */
