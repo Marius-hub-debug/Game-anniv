@@ -1181,7 +1181,10 @@ Arena.register(Arena.boardGame(OT));
 Arena.loadGames = () => Promise.resolve();   /* tous les jeux sont déjà inclus dans ce fichier */
 /* Couche temps réel (Supabase) côté joueur : auth anonyme, classement, matchmaking, canal de jeu. */
 Arena.startLive = () => {
-  const sb = Arena.makeClient({ realtime: { params: { eventsPerSecond: 30 } } });
+  /* ?slot=2 dans l'adresse = identité séparée : permet de jouer contre soi-même dans 2 onglets du même navigateur
+     (sinon les 2 onglets partagent la même session anonyme, donc le même joueur) */
+  const slot = (new URLSearchParams(location.search).get("slot") || "").replace(/[^\w-]/g, "").slice(0, 12);
+  const sb = Arena.makeClient({ realtime: { params: { eventsPerSecond: 30 } }, auth: { storageKey: "sb-arena-player" + (slot ? "-" + slot : "") } });
   if (!sb) return null;
   const L = { sb, uid: null, done: new Set(), poll: null, busy: 0 };
 
@@ -1196,6 +1199,10 @@ Arena.startLive = () => {
   /* retourne un message d'erreur, ou null si tout va bien */
   L.login = async pseudo => {
     let { data: { session } } = await sb.auth.getSession();
+    if (session) {                                           // session périmée (utilisateur supprimé, base réinitialisée…) ?
+      const u = await sb.auth.getUser();
+      if (u.error || !u.data || !u.data.user) { await sb.auth.signOut({ scope: "local" }); session = null }
+    }
     if (!session) {
       const r = await sb.auth.signInAnonymously();
       if (r.error) return "Connexion impossible : " + r.error.message;
@@ -1205,24 +1212,26 @@ Arena.startLive = () => {
     const j = await sb.rpc("join_arena", { p_pseudo: pseudo });
     await L.refresh(); await L.sync();
     sb.channel("lb").on("postgres_changes", { event: "*", schema: "public", table: "players" }, L.refresh).subscribe();
-    setInterval(L.sync, 5000);
+    setInterval(() => { L.sync(); L.refresh() }, 5000);       // filet de sécurité si le temps réel est coupé
     return j.error ? j.error.message : null;
   };
 
   L.report = (g, k) => { L.done.add(g.mid); sb.rpc("report_result", { p_match: g.mid, p_result: k }).then(L.refresh) };
 
   /* cherche un match tant que can() est vrai ; cb(match) une fois trouvé. Retourne stop() */
-  L.findMatch = (can, cb) => {
+  /* cherche un match tant que can() est vrai ; cb(match) une fois trouvé ; info(erreur|null) à chaque tentative */
+  L.findMatch = (can, cb, info) => {
     clearInterval(L.poll);
     const tick = async () => {
       if (L.busy || !can()) return; L.busy = 1;
       try {
-        const r = await sb.rpc("find_match");           // renvoie un match À MOI, non encore déclaré, ou null
+        const r = await sb.rpc("find_match");           // renvoie un match À MOI, non encore déclaré, ou null (= en attente)
+        info && info(r.error ? r.error.message : null);
         if (!r.error && r.data && can()) {
           const m = (await sb.from("matches").select("*").eq("id", r.data).single()).data;
           if (m && can()) { clearInterval(L.poll); cb(m) }
         }
-      } catch (e) { }
+      } catch (e) { info && info(String(e.message || e)) }
       L.busy = 0;
     };
     tick(); L.poll = setInterval(tick, 1800);
@@ -1239,7 +1248,7 @@ Arena.startLive = () => {
       .subscribe(st => { if (st == "SUBSCRIBED") snd("hi") });
     return {
       side: F.side, mid: F.mid, send: snd,
-      on: (e, f) => { h[e] = f }, has: e => !!h[e],
+      on: (e, f) => { h[e] = f }, has: e => !!h[e], isReady: () => !!up,
       close: () => { if (closed) return; closed = 1; setTimeout(() => sb.removeChannel(ch), 1500) }
     };
   };
@@ -1274,7 +1283,7 @@ Arena.page("arena", () => {
   const modal = h => { $("#ovc").innerHTML = h; $("#ov").hidden = false };
   const lobbyMsg = t => $("#ls").textContent = t;
   const showGames = () => { $("#games").textContent = "Jeux en rotation : " + Arena.enabled().map(g => g.icon + " " + g.name).join(" · ") };
-  const cleanup = g => { try { g.stop && g.stop() } catch (e) { console.error(e) } g.netc && g.netc.close() };
+  const cleanup = g => { clearTimeout(g.wd); try { g.stop && g.stop() } catch (e) { console.error(e) } g.netc && g.netc.close() };
   let tt; const toast = t => { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 4500) };
   const renderScore = () => { $("#sc").textContent = (Arena.me ? Arena.me.s + " pts" : "") + (A.streak >= 2 ? "  🔥" + A.streak : "") };
 
@@ -1333,8 +1342,13 @@ Arena.page("arena", () => {
   /* ---------- matchmaking ---------- */
   function queue() {
     if (A.over || A.paused || !LIVE || !active()) return;
-    $("#lobby").hidden = false; $("#play").hidden = true; $("#jn").hidden = true; lobbyMsg("🔎 Recherche d’un adversaire…");
-    LIVE.findMatch(() => !A.over && !A.paused && !A.g, onMatch);
+    $("#lobby").hidden = false; $("#play").hidden = true; $("#jn").hidden = true;
+    const wait = err => {
+      const n = Arena.players.length;
+      lobbyMsg(err ? "⚠ Matchmaking : " + err : "🔎 Recherche d’un adversaire… " + (n < 2 ? "Tu es seul dans l’arène : invite un pote (pour tester seul, ouvre un 2e onglet avec ?slot=2 dans l’adresse)." : n + " joueurs inscrits."));
+    };
+    wait();
+    LIVE.findMatch(() => !A.over && !A.paused && !A.g, onMatch, wait);
   }
 
   /* tirage animé du jeu (machine à sous), puis départ */
@@ -1366,6 +1380,8 @@ Arena.page("arena", () => {
       $("#st").textContent = G.hint || "";
       g.stop = G.start(box, k => finish(k), net);
       if (net && !net.has("rs")) net.on("rs", () => finish("w", "L’adversaire a abandonné"));
+      /* adversaire jamais connecté (onglet fermé…) : on annule sans point au lieu d'attendre indéfiniment */
+      if (net) g.wd = setTimeout(() => { if (!g.over && !net.isReady()) finish("x", "L’adversaire n’a pas rejoint la partie") }, 25000);
     } catch (e) { console.error(e); finish("d", "Erreur du jeu : match nul") }
   }
 
@@ -1391,9 +1407,11 @@ Arena.page("arena", () => {
     const g = A.g; if (!g || g.over) return; g.over = 1;
     cleanup(g); $("#box").innerHTML = ""; LIVE && LIVE.report(g, k);
     A.streak = k == "w" ? A.streak + 1 : k == "l" ? 0 : A.streak; renderScore();
-    if (k == "w" || (Arena.mod("disco") && k != "l")) confetti();
+    if (k == "w" || (Arena.mod("disco") && k != "l" && k != "x")) confetti();
     const t = { w: ["Victoire !", "win"], l: ["Défaite", "lose"], d: ["Match nul", ""] }[k];
-    modal(`<div class="big ${t[1]}">${PTS[k] > 0 ? "+" : "−"}${Math.abs(PTS[k])}</div><p><b>${t[0]}</b> contre ${esc(g.opp.name)}${A.streak >= 2 && k == "w" ? "<br>🔥 Série de " + A.streak + " victoires !" : ""}${note ? "<br><small>" + esc(note) + "</small>" : ""}<br>Prochaine partie dans un instant…</p>`);
+    modal(k == "x"
+      ? `<div class="big">🤷</div><p><b>Partie annulée</b><br><small>${esc(note || "")}</small><br>Aucun point en jeu. Nouvelle recherche…</p>`
+      : `<div class="big ${t[1]}">${PTS[k] > 0 ? "+" : "−"}${Math.abs(PTS[k])}</div><p><b>${t[0]}</b> contre ${esc(g.opp.name)}${A.streak >= 2 && k == "w" ? "<br>🔥 Série de " + A.streak + " victoires !" : ""}${note ? "<br><small>" + esc(note) + "</small>" : ""}<br>Prochaine partie dans un instant…</p>`);
     setTimeout(() => { if (!A.over) $("#ov").hidden = true; A.g = null; queue() }, 2800);
   }
 
