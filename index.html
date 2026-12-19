@@ -342,7 +342,7 @@ window.Arena = {
   games: [], byId: {},
   settings: { off: null, urls: {} },   // synchronisés depuis la table `settings`
   cfg: { id: 0, name: "", mods: [], theme: "", forced: "" },   // config de l'arène en cours (modificateurs…)
-  players: [], me: null, _subs: [], hooks: {}, pages: {},
+  players: [], me: null, _subs: [], hooks: {}, pages: {}, arenaEnd: 0,
 
   register(g) {
     if (!g || !g.id) throw new Error("Jeu sans id");
@@ -393,18 +393,21 @@ Arena.makeClient = opts => {
   return window.supabase.createClient(u, k, opts || {});
 };
 
-/* Lit la table `settings` : jeux désactivés, URL d'embed, fin d'arène, config d'arène */
+/* Lit la table `settings`. Aucune ligne arena_end = aucune arène (rien n'est créé par défaut). */
 Arena.readSettings = rows => {
+  let end = 0;
   (rows || []).forEach(r => {
     if (r.key == "games_off") Arena.settings.off = new Set(Array.isArray(r.value) ? r.value : []);
     if (r.key == "embed_urls") Arena.settings.urls = (r.value && typeof r.value == "object") ? r.value : {};
-    if (r.key == "arena_end") { const t = Date.parse(r.value); if (t) { Arena.arenaEnd = t; if (Arena.hooks.arenaEnd) Arena.hooks.arenaEnd(t) } }
+    if (r.key == "arena_end") end = Date.parse(r.value) || 0;
     if (r.key == "arena_cfg" && r.value && typeof r.value == "object") {
       const before = JSON.stringify(Arena.cfg);
       Arena.cfg = { id: 0, name: "", theme: "", forced: "", ...r.value, mods: Array.isArray(r.value.mods) ? r.value.mods : [] };
       if (JSON.stringify(Arena.cfg) != before && Arena.hooks.cfg) Arena.hooks.cfg(Arena.cfg);
     }
   });
+  Arena.arenaEnd = end;
+  if (Arena.hooks.arenaEnd) Arena.hooks.arenaEnd();
 };
 
 /* Catalogue des modificateurs et thèmes d'arène (réglés par l'admin au lancement d'une arène).
@@ -1216,11 +1219,11 @@ Arena.startLive = () => {
     const tick = async () => {
       if (L.busy || !can()) return; L.busy = 1;
       try {
-        const since = new Date(Date.now() - 6 * 6e4).toISOString();
-        const { data } = await sb.from("matches").select("*").eq("status", "playing").gt("created_at", since).order("created_at", { ascending: false }).limit(5);
-        let m = (data || []).find(x => !L.done.has(x.id));
-        if (!m) { const r = await sb.rpc("find_match"); if (r.data) m = (await sb.from("matches").select("*").eq("id", r.data).single()).data }
-        if (m && can()) { clearInterval(L.poll); cb(m) }
+        const r = await sb.rpc("find_match");           // renvoie un match À MOI, non encore déclaré, ou null
+        if (!r.error && r.data && can()) {
+          const m = (await sb.from("matches").select("*").eq("id", r.data).single()).data;
+          if (m && can()) { clearInterval(L.poll); cb(m) }
+        }
       } catch (e) { }
       L.busy = 0;
     };
@@ -1266,7 +1269,7 @@ Arena.page("home", () => {
 
 /* Page arène : lobby, matchmaking, tirage du jeu, déroulé d'une partie, minuteur, classement, modificateurs. */
 Arena.page("arena", () => {
-  const A = { paused: true, g: null, over: false, end: 0, streak: 0, cfgId: null };
+  const A = { paused: true, g: null, over: false, arenaOn: false, streak: 0, cfgId: null };
   const PTS = CFG.PTS, MED = ["🥇", "🥈", "🥉"];
   let LIVE = null;
 
@@ -1296,21 +1299,32 @@ Arena.page("arena", () => {
   }
   Arena.hooks.cfg = applyCfg;
 
-  /* ---------- durée de l'arène (la valeur serveur fait foi) ---------- */
-  A.end = +ls.get("arena_end") || 0;
-  if (A.end < Date.now()) { A.end = Date.now() + CFG.ARENA_MIN * 6e4; ls.set("arena_end", A.end) }
-  const resetUI = msg => { A.over = false; A.paused = true; A.streak = 0; renderScore(); $("#ov").hidden = true; $("#play").hidden = true; $("#lobby").hidden = false; $("#jn").hidden = false; lobbyMsg(msg); showGames() };
-  Arena.hooks.arenaEnd = t => { if (t != A.end) { A.end = t; ls.set("arena_end", t); if (A.over && t > Date.now()) resetUI("Nouvelle arène prête !") } };
+  /* ---------- arène active ? L'heure de fin vient du serveur. Aucune arène par défaut. ---------- */
+  const active = () => Arena.arenaEnd > Date.now();
+  function onArenaChange() {
+    const on = active();
+    if (on && !A.arenaOn) {                          // une arène démarre
+      A.arenaOn = true; A.over = false; A.paused = true; A.streak = 0; renderScore();
+      if (!A.g) { $("#ov").hidden = true; $("#play").hidden = true; $("#lobby").hidden = false; $("#jn").hidden = false; lobbyMsg("🚀 L’arène est ouverte ! Rejoins-la pour être apparié."); showGames() }
+    } else if (!on && A.arenaOn) {                   // l’arène se termine
+      A.arenaOn = false; endArena();
+    } else if (!on && !A.g) {                        // pas d’arène en cours
+      A.paused = true; $("#lobby").hidden = false; $("#play").hidden = true; $("#jn").hidden = true;
+      lobbyMsg(A.over ? "Arène terminée. L’admin doit en lancer une nouvelle." : "Aucune arène en cours. L’admin doit en lancer une.");
+    }
+  }
+  Arena.hooks.arenaEnd = onArenaChange;
 
   setInterval(() => {
-    const left = (A.end - Date.now()) / 1e3;
-    $("#tm").textContent = A.over ? "Terminée" : "⏱ " + mmss(left);
-    if (left <= 0 && !A.over) return endArena();
+    const on = active();
+    $("#tm").textContent = on ? "⏱ " + mmss((Arena.arenaEnd - Date.now()) / 1e3) : "";
+    if (!on && A.arenaOn) return onArenaChange();   // fin à l’heure prévue, sans attendre la synchro
     const g = A.g;
     if (g && g.started && g.G.embed && !g.over && !g.dec) { if (--g.t <= 0) declare(); else { const s = $("#stt"); if (s) s.textContent = g.G.hint + " ⏳ " + mmss(g.t) } }
   }, 1000);
 
   function endArena() {
+    if (A.over) return;
     A.over = true; if (A.g) cleanup(A.g); A.g = null; $("#box").innerHTML = "";
     const top = Arena.ranking().slice(0, 3);
     if (top[0] && top[0].me) confetti();
@@ -1320,7 +1334,7 @@ Arena.page("arena", () => {
 
   /* ---------- matchmaking ---------- */
   function queue() {
-    if (A.over || A.paused || !LIVE) return;
+    if (A.over || A.paused || !LIVE || !active()) return;
     $("#lobby").hidden = false; $("#play").hidden = true; $("#jn").hidden = true; lobbyMsg("🔎 Recherche d’un adversaire…");
     LIVE.findMatch(() => !A.over && !A.paused && !A.g, onMatch);
   }
@@ -1391,7 +1405,7 @@ Arena.page("arena", () => {
     if (g.G.embed) return declare();
     if (confirm("Abandonner la partie ? (−1 pt)")) { g.netc && g.netc.send("rs"); finish("l") }
   };
-  $("#jn").onclick = () => { A.paused = false; queue() };
+  $("#jn").onclick = () => { if (!active()) return; A.paused = false; queue() };
 
   /* ---------- démarrage ---------- */
   (async function main() {
@@ -1405,8 +1419,7 @@ Arena.page("arena", () => {
     const err = LIVE ? await LIVE.login(name) : "Supabase non configuré : renseigne assets/js/config.js";
     applyCfg(); showGames();
     if (err) return lobbyMsg("⚠ " + err);
-    lobbyMsg("Rejoins l’arène : tu es apparié automatiquement, partie après partie, sur un jeu tiré au hasard.");
-    $("#jn").hidden = false;
+    onArenaChange();
   })();
 });
 
