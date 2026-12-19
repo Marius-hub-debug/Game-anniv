@@ -84,6 +84,10 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
 .chip{border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:13px;background:rgba(255,255,255,.08)}
 #toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;background:linear-gradient(135deg,#ff4d8d,#ff8a3d);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:pop .3s;max-width:92vw;text-align:center}
 #slot{font-size:72px;line-height:1.1;min-height:84px}
+/* Bandeau de preuve incrusté sur les jeux externes */
+.embwrap{position:relative;width:100%}
+.stamp{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font:700 12px/1.2 system-ui;padding:4px 9px;border-radius:8px;pointer-events:none;letter-spacing:.3px;border:1px solid rgba(255,255,255,.35)}
+#ovc input[type=file]{padding:10px;font-size:14px}
 
 /* Panel admin */
 .adm-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}
@@ -112,6 +116,15 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
 .adm-url button{white-space:nowrap}
 .adm-url{grid-template-columns:auto 1fr auto}
 @media (max-width:480px){.adm-url{grid-template-columns:1fr auto}.adm-url>span:first-child{grid-column:1/-1}}
+/* Résultats en direct */
+.lv{border:1px solid var(--ln);border-radius:12px;padding:10px;margin:8px 0}
+.lv.need{border-color:#ffd43b;background:rgba(255,212,59,.07)}
+.lv-pl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.lv-p{font-size:14px;min-width:0}
+.lv-img{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:8px;margin-top:6px;background:#000}
+.lv-h{font-size:14px;color:var(--mut);margin:14px 0 4px}
+.lv-run{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.lv-done{font-size:13px;color:var(--mut);padding:2px 0}
 
 /* Canvas des jeux « maison » (Pong, Tron) */
 .cv{width:100%;max-width:340px;border-radius:10px;touch-action:none;background:#0b0b12;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 0 40px rgba(124,77,255,.4)}
@@ -231,7 +244,7 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
   <section class="card" id="play" hidden>
     <div class="row"><b id="gn"></b><span id="op" class="mut"></span></div>
     <div id="box"></div><div id="st"></div>
-    <button id="dc" hidden>Partie finie : déclarer le résultat</button>
+    <button id="dc" hidden>Terminé : envoyer mon score + capture</button>
     <button class="g" id="rs">Abandonner</button>
   </section>
   <section class="card"><h2><span class="live"></span>Classement en direct</h2><ol id="lb"></ol></section>
@@ -255,6 +268,10 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
 
   <div id="panel" hidden>
     <section class="card"><div class="row"><span id="ainf" class="mut"></span><button class="g sm" id="alo">Déconnexion</button></div></section>
+
+    <section class="card" id="livecard"><h2>⚖️ Résultats en direct <span id="livecnt" class="chip" style="margin-left:6px"></span></h2>
+      <div id="live"><p class="mut">Chargement…</p></div>
+      <p class="mut" style="font-size:12px;margin:8px 0 0">Jeux natifs : le serveur recoupe les 2 déclarations (ici seulement en cas de désaccord). Jeux externes : tu compares les scores et les captures, puis tu tranches. Rien ne rapporte de point sans toi.</p></section>
 
     <section class="card"><h2>🚀 Lancer une nouvelle arène</h2>
       <p id="astat" class="mut" style="margin:0 0 10px"></p>
@@ -1216,6 +1233,21 @@ Arena.startLive = () => {
     return j.error ? j.error.message : null;
   };
 
+  /* jeu tiré pour ce match (affiché dans l'admin) */
+  L.setGame = (mid, gid) => { sb.rpc("set_match_game", { p_match: mid, p_game: gid }) };
+
+  /* jeu externe : envoie le score + la capture d'écran (obligatoire sauf abandon). Le serveur ne donne AUCUN point :
+     c'est l'admin qui juge. Lève une Error en cas d'échec. */
+  L.sendProof = async (mid, score, blob, path) => {
+    if (blob) {
+      const up = await sb.storage.from("proofs").upload(path, blob, { contentType: blob.type || "image/jpeg" });
+      if (up.error) throw new Error("envoi de la capture : " + up.error.message);
+    }
+    const r = await sb.rpc("submit_embed", { p_match: mid, p_score: score, p_proof: blob ? path : null });
+    if (r.error) throw new Error(r.error.message);
+    L.done.add(mid);
+  };
+
   L.report = (g, k) => { L.done.add(g.mid); sb.rpc("report_result", { p_match: g.mid, p_result: k }).then(L.refresh) };
 
   /* cherche un match tant que can() est vrai ; cb(match) une fois trouvé. Retourne stop() */
@@ -1327,7 +1359,7 @@ Arena.page("arena", () => {
     $("#tm").textContent = on ? "⏱ " + mmss((Arena.arenaEnd - Date.now()) / 1e3) : "";
     if (!on && A.arenaOn) return onArenaChange();   // fin à l’heure prévue, sans attendre la synchro
     const g = A.g;
-    if (g && g.started && g.G.embed && !g.over && !g.dec) { if (--g.t <= 0) declare(); else { const s = $("#stt"); if (s) s.textContent = g.G.hint + " ⏳ " + mmss(g.t) } }
+    if (g && g.started && g.G.embed && !g.over && !g.dec) { if (--g.t <= 0) askScore(); else { const s = $("#stt"); if (s) s.textContent = g.G.hint; const p = $("#stamp"); if (p) p.textContent = stampText(g) } }
   }, 1000);
 
   function endArena() {
@@ -1366,7 +1398,8 @@ Arena.page("arena", () => {
     const side = m.p1 == LIVE.uid ? 0 : 1, oid = side ? m.p1 : m.p2;
     const opp = Arena.players.find(p => p.id == oid) || { name: "Adversaire" };
     const G = Arena.pick(m.id);                                 // déterministe : identique chez les 2 joueurs
-    const g = A.g = { G, opp, mid: m.id, side, over: 0, started: 0, t: Arena.mod("rush") ? 90 : CFG.EMB_SEC };
+    LIVE.setGame(m.id, G.id);
+    const g = A.g = { G, opp, mid: m.id, code: String(m.id).slice(0, 4).toUpperCase(), side, over: 0, started: 0, t: Arena.mod("rush") ? 90 : CFG.EMB_SEC };
     $("#lobby").hidden = true; $("#play").hidden = false; $("#box").innerHTML = ""; $("#st").textContent = "";
     $("#gn").textContent = G.icon + " " + G.name; $("#op").textContent = "vs " + opp.name; $("#dc").hidden = !G.embed;
     intro(G, opp, () => { if (A.g === g && !g.over && !A.over) launchGame(g) });
@@ -1391,16 +1424,60 @@ Arena.page("arena", () => {
     const f = document.createElement("iframe");
     f.src = url; f.allow = "fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"; f.allowFullscreen = true; f.referrerPolicy = "no-referrer";
     f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-modals");   // pas de allow-top-navigation : l'iframe ne peut pas rediriger la page
-    box.append(f);
+    /* bandeau incrusté par-dessus le jeu : code du match + pseudo + chrono. Il apparaît sur la capture d'écran
+       du joueur, ce qui la lie à CE match (une vieille capture ne passe pas). */
+    const wrap = document.createElement("div"); wrap.className = "embwrap";
+    const stamp = document.createElement("div"); stamp.id = "stamp"; stamp.className = "stamp"; stamp.textContent = stampText(A.g);
+    wrap.append(f, stamp); box.append(wrap);
     const st = $("#st"); st.innerHTML = '<span id="stt"></span><br>Écran noir ? Le site bloque peut-être l’iframe : <a target="_blank" rel="noopener">ouvrir dans un onglet</a>';
     $("#stt").textContent = G.hint || ""; st.querySelector("a").href = url;
   }
 
   /* ---------- fin de partie ---------- */
-  function declare() {
+  const stampText = g => `Match ${g.code} · ${A.name} · ⏳ ${mmss(g.t)}`;
+
+  /* capture réduite (1280 px max, JPEG) pour un envoi rapide ; repli sur le fichier d'origine */
+  async function shrink(file) {
+    try {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, "image/jpeg", .72)); if (b) return b;
+    } catch (e) { }
+    if (file.size > 3e6) throw new Error("image trop lourde (3 Mo max)");
+    return file;
+  }
+
+  /* JEUX EXTERNES : le joueur ne déclare PAS de gagnant. Il envoie son score + une capture d'écran de son écran ;
+     l'admin voit les deux et décide. Aucun point n'est donné avant son jugement. */
+  function askScore() {
     const g = A.g; if (!g || g.over || g.dec) return; g.dec = 1;
-    modal(`<h3>Qui a gagné ?</h3><button data-k="w">🏆 J’ai gagné</button><button data-k="l">😅 ${esc(g.opp.name)} a gagné</button><button class="g" data-k="d">🤝 Match nul</button>`);
-    $("#ovc").onclick = e => { const k = e.target.dataset.k; if (!k) return; $("#ovc").onclick = null; finish(k) };
+    modal(`<h3>Fin de la partie</h3>
+      <p class="mut" style="font-size:14px;margin:0 0 10px">Entre ton score et joins une <b>capture d’écran de ton écran</b> avec le code <b>${esc(g.code)}</b> visible en bas du jeu. L’admin compare et décide du gagnant.</p>
+      <input id="sc_in" placeholder="Ton score (ex : 2048, 1:23…)" maxlength="20" autocomplete="off">
+      <input id="pf" type="file" accept="image/*">
+      <p class="err" id="sc_err"></p><button id="sc_ok">Envoyer à l’admin</button>`);
+    const err = t => $("#sc_err").textContent = t, ok = $("#sc_ok");
+    ok.onclick = async () => {
+      const sc = $("#sc_in").value.trim(), f = $("#pf").files && $("#pf").files[0];
+      if (!sc) return err("Entre ton score");
+      if (!f) return err("Joins la capture d’écran (obligatoire)");
+      ok.disabled = true; err("Envoi en cours…");
+      try { await LIVE.sendProof(g.mid, sc, await shrink(f), `${LIVE.uid}/${g.mid}-${Date.now()}.jpg`) }
+      catch (e) { ok.disabled = false; return err("Échec : " + e.message + " — réessaie") }
+      finishEmbed("Score envoyé ✔");
+    };
+  }
+  async function forfeitEmbed() {
+    const g = A.g; if (!g || g.over || g.dec) return; g.dec = 1;
+    try { await LIVE.sendProof(g.mid, "ABANDON", null, null) } catch (e) { console.error(e) }
+    finishEmbed("Abandon envoyé");
+  }
+  function finishEmbed(msg) {
+    const g = A.g; if (!g || g.over) return; g.over = 1;
+    cleanup(g); $("#box").innerHTML = "";
+    modal(`<div class="big">📨</div><p><b>${esc(msg)}</b><br>L’admin tranchera à partir des scores et des captures.<br><small>Tu peux enchaîner une autre partie en attendant.</small></p>`);
+    setTimeout(() => { if (!A.over) $("#ov").hidden = true; A.g = null; queue() }, 2800);
   }
 
   function finish(k, note) {
@@ -1415,10 +1492,10 @@ Arena.page("arena", () => {
     setTimeout(() => { if (!A.over) $("#ov").hidden = true; A.g = null; queue() }, 2800);
   }
 
-  $("#dc").onclick = declare;
+  $("#dc").onclick = askScore;
   $("#rs").onclick = () => {
     const g = A.g; if (!g || g.over || !g.started) return;
-    if (g.G.embed) return declare();
+    if (g.G.embed) { if (!g.dec && confirm("Abandonner ? L’admin sera prévenu et jugera.")) forfeitEmbed(); return }
     if (confirm("Abandonner la partie ? (−1 pt)")) { g.netc && g.netc.send("rs"); finish("l") }
   };
   $("#jn").onclick = () => { if (!active()) return; A.paused = false; queue() };
@@ -1427,7 +1504,7 @@ Arena.page("arena", () => {
   (async function main() {
     const name = cleanName(ls.get("arena_name"));
     if (!name) return Arena.go("home");                          // pas de pseudo = retour à l'accueil
-    $("#who").textContent = name;
+    A.name = name; $("#who").textContent = name;
     $("#chg").onclick = () => { ls.set("arena_name", ""); Arena.go("home") };
     $("#jn").hidden = true; lobbyMsg("Chargement…");
     LIVE = Arena.startLive();
@@ -1480,9 +1557,72 @@ Arena.page("admin", async () => {
   /* ---------- panel ---------- */
   async function openPanel(label) {
     $("#login").hidden = true; $("#panel").hidden = false; $("#ainf").textContent = "Connecté : " + label;
-    await loadSettings(); renderLaunch(); renderGames(); renderUrls(); loadPlayers(); setInterval(renderStatus, 1000);
+    await loadSettings(); renderLaunch(); renderGames(); renderUrls(); loadPlayers(); setInterval(renderStatus, 1000); refreshLive(); setInterval(refreshLive, 3000);
   }
   async function loadSettings() { const { data } = await sb.from("settings").select("*"); Arena.readSettings(data) }
+
+  /* ---------- résultats en direct : l'admin voit tout et tranche ---------- */
+  const proofUrls = {}; let knownNeed = null, liveBusy = 0, lastHtml = "";
+  const gameLabel = id => { const g = Arena.byId[id]; return g ? g.icon + " " + g.name : "🎲 jeu ?" };
+  const RES = { w: "se déclare vainqueur", l: "reconnaît sa défaite", d: "déclare un nul", x: "signale une partie annulée" };
+  async function signProofs(paths) {
+    const miss = [...new Set(paths.filter(p => p && !(proofUrls[p] && proofUrls[p].exp > Date.now())))];
+    if (!miss.length) return;
+    const { data } = await sb.storage.from("proofs").createSignedUrls(miss, 3600);
+    (data || []).forEach(x => { if (x.signedUrl) proofUrls[x.path] = { url: x.signedUrl, exp: Date.now() + 3000e3 } });
+  }
+  function playerBlock(p, rep) {
+    let body;
+    if (!rep) body = '<span class="mut">n’a encore rien envoyé</span>';
+    else if (rep.result == "p") {
+      const u = rep.proof && proofUrls[rep.proof];
+      body = `Score : <b>${esc(rep.score)}</b>` + (u ? `<a href="${esc(u.url)}" target="_blank" rel="noopener"><img class="lv-img" src="${esc(u.url)}" alt="capture"></a>` : rep.proof ? '<div class="mut">capture indisponible</div>' : '<div class="mut">abandon</div>');
+    } else body = esc(RES[rep.result] || rep.result);
+    return `<div class="lv-p"><b>${esc(p.name || "?")}</b><div>${body}</div></div>`;
+  }
+  function judgeCard(m) {
+    const reps = m.reports || [], r1 = reps.find(r => r.player == m.p1.id), r2 = reps.find(r => r.player == m.p2.id);
+    const tag = m.status == "disputed" ? "⚠ désaccord" : m.status == "review" ? (reps.length >= 2 ? "✅ 2 scores reçus" : "⏳ 1 score sur 2") : "❓ à confirmer";
+    return `<div class="lv need" data-m="${esc(m.id)}" data-p1="${esc(m.p1.name)}" data-p2="${esc(m.p2.name)}"><div class="row"><b>${gameLabel(m.game)}</b><span class="mut">${tag}</span></div>
+      <div class="lv-pl">${playerBlock(m.p1, r1)}${playerBlock(m.p2, r2)}</div>
+      <div class="adm-actions"><button data-j="p1">🏆 ${esc(m.p1.name)}</button><button data-j="p2">🏆 ${esc(m.p2.name)}</button><button class="g" data-j="d">🤝 Nul</button><button class="g" data-j="x">🚫 Annuler</button></div></div>`;
+  }
+  const runLine = m => `<div class="lv-run" data-m="${esc(m.id)}" data-p1="${esc(m.p1.name)}" data-p2="${esc(m.p2.name)}"><span>${gameLabel(m.game)} · <b>${esc(m.p1.name)}</b> vs <b>${esc(m.p2.name)}</b> · ${mmss((Date.now() - Date.parse(m.created_at)) / 1e3)}</span><button class="g sm" data-j="x" title="Annuler ce match">🚫</button></div>`;
+  const doneLine = m => `<div class="lv-done">${m.status == "void" ? "🚫 annulé" : m.winner == "d" ? "🤝 nul" : "🏆 " + esc(m.winner == "p1" ? m.p1.name : m.p2.name) + " bat " + esc(m.winner == "p1" ? m.p2.name : m.p1.name)} · ${gameLabel(m.game)} · ${m.settled_by == "admin" ? "jugé par toi" : "validé auto"}</div>`;
+
+  async function refreshLive() {
+    if (liveBusy) return; liveBusy = 1;
+    try {
+      const { data, error } = await sb.rpc("admin_overview");
+      if (error) { $("#live").innerHTML = `<p class="err">${esc(error.message)} — exécute supabase/patch_resultats.sql</p>`; return }
+      const now = Date.now(), need = [], run = [], done = [];
+      for (const m of data || []) {
+        if (m.status == "done" || m.status == "void") { done.push(m); continue }
+        const reps = m.reports || [], old = reps.length ? Math.min(...reps.map(r => Date.parse(r.at))) : 0;
+        const attention = m.status == "review" || m.status == "disputed" || (reps.some(r => r.result == "w" || r.result == "d") && now - old > 60000);
+        (attention ? need : run).push(m);
+      }
+      await signProofs(need.flatMap(m => (m.reports || []).map(r => r.proof)));
+      const html = `<h3 class="lv-h">À juger (${need.length})</h3>` + (need.map(judgeCard).join("") || '<p class="mut">Rien à juger pour le moment.</p>') +
+        `<h3 class="lv-h">En cours (${run.length})</h3>` + (run.map(runLine).join("") || '<p class="mut">Aucun match en cours.</p>') +
+        `<h3 class="lv-h">Derniers résultats</h3>` + (done.slice(0, 10).map(doneLine).join("") || '<p class="mut">—</p>');
+      if (html != lastHtml) { $("#live").innerHTML = html; lastHtml = html }
+      $("#livecnt").textContent = need.length ? need.length + " à juger" : "";
+      document.title = (need.length ? `(${need.length}) ` : "") + "Admin · Arène des potes";
+      const ids = new Set(need.map(m => m.id));
+      if (knownNeed) need.filter(m => !knownNeed.has(m.id)).forEach(m => flash("⚖️ À juger : " + m.p1.name + " vs " + m.p2.name));
+      knownNeed = ids;
+    } finally { liveBusy = 0 }
+  }
+  $("#live").onclick = async e => {
+    const b = e.target.closest("button[data-j]"); if (!b) return;
+    const c = b.closest("[data-m]"), j = b.dataset.j, names = { p1: c.dataset.p1, p2: c.dataset.p2 };
+    const label = j == "d" ? "match NUL" : j == "x" ? "ANNULER le match (aucun point)" : names[j] + " GAGNE";
+    if (!confirm("Valider : " + label + " ?\n" + c.dataset.p1 + " vs " + c.dataset.p2)) return;
+    const { error } = await sb.rpc("admin_judge", { p_match: c.dataset.m, p_winner: j });
+    if (error) return flash(error.message, 1);
+    flash("Jugé : " + label); lastHtml = ""; refreshLive(); loadPlayers();
+  };
 
   /* ---------- lancer une arène ---------- */
   function renderLaunch() {
