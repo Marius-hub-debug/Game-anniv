@@ -310,7 +310,7 @@ window.CFG = {
   EMB_SEC: 180,                        // durée d'une partie sur un jeu embarqué (secondes)
   PTS: { w: 3, l: -1, d: 1 },          // points : victoire / défaite / nul
   ADMIN_DOMAIN: "arene.app",           // pseudo admin "marius" -> marius@arene.app dans Supabase Auth
-  V: "2"                               // incrémente pour forcer le rechargement du cache (?v=)
+  V: "4"                               // incrémente pour forcer le rechargement du cache (?v=)
 };
 
 /* Utilitaires globaux (chargés avant tout le reste) */
@@ -893,11 +893,11 @@ return()=>{run=0;clearTimeout(tm)}}});
     ["Sur quel continent coule le Nil ?", "L’Afrique", ["L’Asie", "L’Amérique du Sud", "L’Europe"]],
     ["Combien de cordes a une guitare classique ?", "6", ["4", "5", "7"]]
   ];
-  Arena.register({
-    id: "quiz", cat: "cerveau", name: "Quiz éclair", icon: "❓", native: 1, net: 1,
-    hint: "Culture générale : plus de bonnes réponses, puis le plus rapide",
+  const make = (id, name, icon, hint, BANK) => Arena.register({
+    id, cat: "cerveau", name, icon, native: 1, net: 1,
+    hint,
     start(el, end, net) {
-      const N = Arena.mod("turbo") ? 6 : 8, PER = 12000, rnd = Arena.rng("quiz:" + net.mid), S = Arena.duelScore(net, end);
+      const N = Arena.mod("turbo") ? 6 : 8, PER = 12000, rnd = Arena.rng(id + ":" + net.mid), S = Arena.duelScore(net, end);
       const Q = Arena.shuffle(BANK, rnd).slice(0, N).map(([q, a, w]) => ({ q, a, o: Arena.shuffle([a, ...w], rnd) }));
       const z = document.createElement("div"); z.className = "gz qz";
       z.innerHTML = '<div class="lbl"><span class="qz-n"></span><span class="qz-t"></span></div><div class="qz-q big-msg">Connexion…</div><div class="qz-o"></div><div class="bar"><i></i></div>';
@@ -924,6 +924,11 @@ return()=>{run=0;clearTimeout(tm)}}});
       return () => { open = 0; clearTimeout(tm); clearInterval(iv); cd && cd(); S.stop() };
     }
   });
+  make("quiz", "Quiz éclair", "❓", "Culture générale : le plus de bonnes réponses, puis le plus rapide", BANK);
+  const F = "🇫🇷 France,🇮🇹 Italie,🇪🇸 Espagne,🇩🇪 Allemagne,🇧🇪 Belgique,🇯🇵 Japon,🇧🇷 Brésil,🇨🇦 Canada,🇬🇷 Grèce,🇸🇪 Suède,🇨🇭 Suisse,🇵🇹 Portugal,🇲🇽 Mexique,🇦🇷 Argentine,🇰🇷 Corée du Sud,🇹🇷 Turquie".split(",").map(x => [x.slice(0, x.indexOf(" ")), x.slice(x.indexOf(" ") + 1)]);
+  make("flags", "Drapeaux", "🚩", "Quel pays ? Vite et bien", F.map(([f, n], i) => [f, n, [1, 5, 9].map(k => F[(i + k) % F.length][1])]));
+  const V = [["Le Soleil est une étoile",1],["Une araignée a 6 pattes",0],["La baleine est un mammifère",1],["Sydney est la capitale de l’Australie",0],["L’eau bout à 100 °C au niveau de la mer",1],["La tomate est botaniquement un fruit",1],["Le Sahara est en Asie",0],["Un triangle a 3 côtés",1],["La chauve-souris est un oiseau",0],["Le Nil traverse l’Égypte",1],["Il y a 25 heures dans une journée",0],["Le diamant est composé de carbone",1]];
+  make("truefalse", "Vrai ou Faux", "✅", "Vrai ou faux ? Le plus juste et le plus rapide", V.map(([t, v]) => [t, v ? "Vrai" : "Faux", [v ? "Faux" : "Vrai"]]));
 })();
 
 /* ===== games/mastermind/mastermind.js ===== */
@@ -1243,6 +1248,10 @@ Arena.startLive = () => {
       const up = await sb.storage.from("proofs").upload(path, blob, { contentType: blob.type || "image/jpeg" });
       if (up.error) throw new Error("envoi de la capture : " + up.error.message);
     }
+    if (blob) {
+      const v = await sb.functions.invoke("verify-proof", { body: { match_id: mid, path } });
+      if (v.error || !v.data?.ok) throw new Error(v.data?.reason || "vérification de la capture indisponible");
+    }
     const r = await sb.rpc("submit_embed", { p_match: mid, p_score: score, p_proof: blob ? path : null });
     if (r.error) throw new Error(r.error.message);
     L.done.add(mid);
@@ -1321,7 +1330,7 @@ Arena.page("arena", () => {
 
   /* ---------- classement ---------- */
   Arena.onRanking(b => {
-    $("#lb").innerHTML = b.map((p, i) => `<li class="${p.me ? "me" : ""}"><span class="n">${MED[i] || i + 1}</span><span class="nm">${esc(p.name)}<br><small>${p.w}V ${p.d}N ${p.l}D</small></span><span class="p">${p.s}</span></li>`).join("");
+    $("#lb").innerHTML = b.map((p, i) => `<li class="${p.me ? "me" : ""}"><span class="n">${MED[i] || i + 1}</span><span class="nm">${esc(p.name)} ${[[p.w >= 1, "🎯", "Première victoire"], [p.w >= 5, "🔥", "5 victoires"], [p.w >= 3 && !p.l, "🛡", "Invaincu"], [p.w + p.l + p.d >= 10, "🎮", "10 parties"]].filter(x => x[0]).map(x => `<span title="${x[2]}">${x[1]}</span>`).join("")}<br><small>${p.w}V ${p.d}N ${p.l}D</small></span><span class="p">${p.s}</span></li>`).join("");
     renderScore();
   });
 
@@ -1498,7 +1507,7 @@ Arena.page("arena", () => {
     if (g.G.embed) { if (!g.dec && confirm("Abandonner ? L’admin sera prévenu et jugera.")) forfeitEmbed(); return }
     if (confirm("Abandonner la partie ? (−1 pt)")) { g.netc && g.netc.send("rs"); finish("l") }
   };
-  $("#jn").onclick = () => { if (!active()) return; A.paused = false; queue() };
+  $("#jn").onclick = () => { if (!active()) return; A.paused = false; sessionStorage.setItem("joined", "1"); queue() };
 
   /* ---------- démarrage ---------- */
   (async function main() {
@@ -1513,6 +1522,9 @@ Arena.page("arena", () => {
     applyCfg(); showGames();
     if (err) return lobbyMsg("⚠ " + err);
     onArenaChange();
+    if (active() && sessionStorage.getItem("joined")) $("#jn").click();   // reconnexion : reprend le match en cours
+    const { data } = await LIVE.sb.from("hall").select("*").order("ended_at", { ascending: false }).limit(9);
+    if (data && data.length) $("#lobby").insertAdjacentHTML("beforeend", '<details><summary>🏛 Palmarès des arènes</summary>' + data.map(h => `<div>${MED[h.rank - 1]} ${esc(h.pseudo)} · ${h.score} pts · ${new Date(h.ended_at).toLocaleDateString("fr-FR")}</div>`).join("") + '</details>');
   })();
 });
 
@@ -1588,7 +1600,7 @@ Arena.page("admin", async () => {
       <div class="adm-actions"><button data-j="p1">🏆 ${esc(m.p1.name)}</button><button data-j="p2">🏆 ${esc(m.p2.name)}</button><button class="g" data-j="d">🤝 Nul</button><button class="g" data-j="x">🚫 Annuler</button></div></div>`;
   }
   const runLine = m => `<div class="lv-run" data-m="${esc(m.id)}" data-p1="${esc(m.p1.name)}" data-p2="${esc(m.p2.name)}"><span>${gameLabel(m.game)} · <b>${esc(m.p1.name)}</b> vs <b>${esc(m.p2.name)}</b> · ${mmss((Date.now() - Date.parse(m.created_at)) / 1e3)}</span><button class="g sm" data-j="x" title="Annuler ce match">🚫</button></div>`;
-  const doneLine = m => `<div class="lv-done">${m.status == "void" ? "🚫 annulé" : m.winner == "d" ? "🤝 nul" : "🏆 " + esc(m.winner == "p1" ? m.p1.name : m.p2.name) + " bat " + esc(m.winner == "p1" ? m.p2.name : m.p1.name)} · ${gameLabel(m.game)} · ${m.settled_by == "admin" ? "jugé par toi" : "validé auto"}</div>`;
+  const doneLine = m => `<div class="lv-done">${m.status == "void" ? "🚫 annulé" : m.winner == "d" ? "🤝 nul" : "🏆 " + esc(m.winner == "p1" ? m.p1.name : m.p2.name) + " bat " + esc(m.winner == "p1" ? m.p2.name : m.p1.name)} · ${gameLabel(m.game)} · ${m.settled_by == "admin" ? "jugé par toi" : "validé auto"} <button class="g sm" data-rv="${esc(m.id)}" title="Annuler ce jugement">↩</button></div>`;
 
   async function refreshLive() {
     if (liveBusy) return; liveBusy = 1;
@@ -1615,6 +1627,8 @@ Arena.page("admin", async () => {
     } finally { liveBusy = 0 }
   }
   $("#live").onclick = async e => {
+    const rv = e.target.dataset.rv;
+    if (rv) { if (!confirm("Annuler ce jugement et rejuger ?")) return; const r = await sb.rpc("admin_revert", { p_match: rv }); if (r.error) return flash(r.error.message, 1); lastHtml = ""; refreshLive(); return loadPlayers() }
     const b = e.target.closest("button[data-j]"); if (!b) return;
     const c = b.closest("[data-m]"), j = b.dataset.j, names = { p1: c.dataset.p1, p2: c.dataset.p2 };
     const label = j == "d" ? "match NUL" : j == "x" ? "ANNULER le match (aucun point)" : names[j] + " GAGNE";
