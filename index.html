@@ -39,6 +39,8 @@ body.disco::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-event
   background:conic-gradient(from 0deg,#ff4d8d,#ffb347,#51cf66,#4dabf7,#845ef7,#ff4d8d);animation:discoSpin 9s linear infinite;filter:blur(60px)}
 @keyframes discoSpin{to{transform:rotate(360deg)}}
 
+.avi{width:1.3em;height:1.3em;border-radius:50%;object-fit:cover;vertical-align:-.25em}
+
 /* Page d'accueil */
 .home{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .hero{width:100%;max-width:420px;text-align:center}
@@ -50,6 +52,13 @@ body.disco::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-event
 .hero input{font-size:20px;text-align:center}
 .hero .back{display:block;text-align:center;margin-top:10px;color:var(--mut);font-size:14px;cursor:pointer;text-decoration:underline}
 .hero .rules{margin:16px 0 0;color:var(--mut);font-size:13px}
+
+.avs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 12px}
+.av{width:auto;margin:0;padding:6px 10px;font-size:22px;line-height:1;background:rgba(255,255,255,.06);box-shadow:none;border:2px solid transparent}
+.av.on{border-color:var(--acc);background:rgba(255,77,141,.18)}
+
+.av img.avi{width:36px;height:36px}
+.phl{display:inline-block;width:auto;margin:0 0 12px;cursor:pointer}
 
 /* Page arène */
 #tm{font-variant-numeric:tabular-nums;color:var(--mut)}
@@ -89,6 +98,19 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
 .stamp{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font:700 12px/1.2 system-ui;padding:4px 9px;border-radius:8px;pointer-events:none;letter-spacing:.3px;border:1px solid rgba(255,255,255,.35)}
 #ovc input[type=file]{padding:10px;font-size:14px}
 
+li{cursor:pointer}
+.hl{text-align:left;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.hl small{color:var(--mut)}
+.tvonly{display:none}
+.tv .tvonly{display:block}
+.tv header,.tv #lobby,.tv #play,.tv #banner,.tv #toast,.tv #ov,.tv details{display:none!important}
+.tv main{max-width:1280px;grid-template-columns:1fr 1fr;align-items:start}
+.tv .tvhead{grid-column:1/-1;text-align:center}
+.tv #tvname{font-family:"Bungee",system-ui,sans-serif;font-size:clamp(28px,5vw,64px);margin:6px 0;background:linear-gradient(90deg,#ff4d8d,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tvbig{font:800 clamp(56px,11vw,140px)/1 system-ui;font-variant-numeric:tabular-nums}
+.tv li .nm,.tv li .p{font-size:clamp(18px,2.4vw,30px)}
+.tv li .n{font-size:clamp(20px,2.6vw,34px)}
+
 /* Panel admin */
 .adm-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}
 .adm-games label{display:flex;align-items:center;gap:6px;font-size:14px}
@@ -125,6 +147,14 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
 .lv-h{font-size:14px;color:var(--mut);margin:14px 0 4px}
 .lv-run{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}
 .lv-done{font-size:13px;color:var(--mut);padding:2px 0}
+
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#ov>div{background:#1d1738;border:1px solid var(--ln);padding:22px;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto;text-align:left}
+#ov button{margin-top:10px}
+.hl{padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.hl small{color:var(--mut)}
+.lv-img{display:block;width:100%;max-height:200px;object-fit:contain;border-radius:8px;margin-top:6px;background:#000}
+a.pl{color:var(--fg);text-decoration:none;font-weight:600}
 
 /* Canvas des jeux « maison » (Pong, Tron) */
 .cv{width:100%;max-width:340px;border-radius:10px;touch-action:none;background:#0b0b12;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 0 40px rgba(124,77,255,.4)}
@@ -211,6 +241,30 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
 #bd .c.nmz{box-shadow:inset 0 0 0 2px #ffb347;background:#3a2a72}
 #bd .c.nmx{opacity:.45}
 
+.mt .mt-board{display:grid;gap:6px}
+.mt .mt-r{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mt .mt-c{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:800 22px system-ui;border-radius:8px;background:rgba(255,255,255,.07);border:2px solid var(--ln)}
+.mt .mt-c.ok{background:#2f9e44;border-color:#2f9e44}
+.mt .mt-c.mid{background:#f08c00;border-color:#f08c00}
+.mt .mt-c.ko{background:#495057;border-color:#495057}
+.mt .mt-row{display:flex;gap:8px}
+.mt .mt-in{margin:0;text-transform:uppercase;text-align:center;font-weight:700;letter-spacing:4px}
+.mt .mt-ok{margin:0;width:auto;padding:0 18px}
+.mt .mt-peers{display:grid;gap:4px;text-align:left;font-size:13px;color:var(--mut)}
+
+.ry .ry-players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ry .ry-p{padding:6px 10px;border-radius:999px;border:1px solid var(--ln);font-size:14px}
+.ry .ry-p.out{opacity:.35;text-decoration:line-through}
+.ry .ry-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ry .ry-btns button{margin:0;font-size:40px;padding:12px 0;background:rgba(255,255,255,.08);box-shadow:none;border:2px solid var(--ln)}
+.ry .ry-btns button.on{border-color:var(--acc)}
+.ry .ry-btns button:disabled{opacity:.5}
+
+.pp .pp-row{display:flex;gap:8px}
+.pp .pp-in{margin:0;text-align:center;font-weight:700}
+.pp .pp-ok{margin:0;width:auto;padding:0 18px}
+.pp .pp-log{text-align:left;font-size:14px;max-height:200px;overflow:auto;display:grid;gap:4px;color:var(--mut)}
+
 </style>
 </head><body>
 <div id="view-home" hidden>
@@ -221,6 +275,8 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
   <form class="card" id="f" autocomplete="off">
     <label for="nm">Ton pseudo</label>
     <input id="nm" name="nm" placeholder="Ex : Marius" maxlength="14" minlength="2" required autofocus autocapitalize="words" spellcheck="false">
+    <div class="avs" id="avs"></div>
+    <label class="av phl">📷 Ma photo <input id="phf" type="file" accept="image/*" capture="user" hidden></label>
     <button type="submit" id="go">Rejoindre l’arène</button>
     <p class="err" id="err" role="alert"></p>
   </form>
@@ -234,6 +290,7 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
   <span><span id="who"></span> · <a id="chg">changer</a></span>
 </header>
 <main>
+  <div class="tvonly tvhead"><h1 id="tvname"></h1><div id="tvtm" class="tvbig"></div></div>
   <section class="card" id="banner" hidden></section>
   <section class="card" id="lobby">
     <h2>Arène</h2>
@@ -247,6 +304,7 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
     <button id="dc" hidden>Terminé : envoyer mon score + capture</button>
     <button class="g" id="rs">Abandonner</button>
   </section>
+  <section class="card tvonly"><h2>Derniers résultats</h2><ol id="tvres"></ol></section>
   <section class="card"><h2><span class="live"></span>Classement en direct</h2><ol id="lb"></ol></section>
 </main>
 <div id="ov" hidden><div id="ovc"></div></div>
@@ -277,6 +335,8 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
       <p id="astat" class="mut" style="margin:0 0 10px"></p>
       <input id="anm" placeholder="Nom de l’arène (ex : Soirée anniv)" maxlength="40">
       <div class="adm-actions" style="margin-bottom:10px"><label class="mut">Durée</label><input id="adur" type="number" value="30" min="5" max="240"><span class="mut">min</span></div>
+      <div style="margin-bottom:10px"><label class="mut" for="amode">Mode de jeu</label><select id="amode"><option value="mixte">👥 Mixte : groupes de 2 à 6 (recommandé)</option><option value="equipes">🤝 Équipes 2 contre 2 (4 joueurs)</option>
+<option value="duo">⚔️ Duels uniquement</option></select></div>
       <div class="adm-two"><div><label class="mut" for="ath">Thème</label><select id="ath"></select></div><div><label class="mut" for="afo">Jeu imposé</label><select id="afo"></select></div></div>
       <h2 style="margin-top:12px">Modificateurs</h2><div id="amd" class="adm-mods"></div>
       <div id="apre" class="adm-actions" style="margin:10px 0"><span class="mut">Préréglages :</span><button class="g sm" data-p="random">🎲 Surprise</button><button class="g sm" data-p="party">🎉 Soirée</button><button class="g sm" data-p="hard">😈 Difficile</button><button class="g sm" data-p="none">Aucun</button></div>
@@ -290,9 +350,10 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}
       <p class="mut" style="font-size:12px;margin:0">👁 teste le jeu dans une iframe (comme chez les joueurs) · URL https uniquement · vide = URL par défaut. Si la zone reste blanche ou affiche une erreur, le site refuse l’iframe : laisse-le désactivé.</p></section>
     <section class="card" id="pv" hidden><div class="row"><b id="pvn"></b><button class="g sm" id="pvx">Fermer</button></div>
       <iframe id="pvf" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock" referrerpolicy="no-referrer" style="width:100%;height:60vh;border:0;border-radius:10px;background:#000;margin-top:8px"></iframe></section>
-    <section class="card"><h2>Joueurs</h2><div id="aply"></div></section>
+    <section class="card"><h2>Joueurs</h2><button class="g" id="acsv">⬇ Exporter les scores (CSV)</button><div id="aply"></div></section>
   </div>
 </main>
+<div id="ov" hidden><div id="ovc"></div></div>
 <div id="flash" hidden></div>
 </div>
 <script>
@@ -310,7 +371,7 @@ window.CFG = {
   EMB_SEC: 180,                        // durée d'une partie sur un jeu embarqué (secondes)
   PTS: { w: 3, l: -1, d: 1 },          // points : victoire / défaite / nul
   ADMIN_DOMAIN: "arene.app",           // pseudo admin "marius" -> marius@arene.app dans Supabase Auth
-  V: "4"                               // incrémente pour forcer le rechargement du cache (?v=)
+  V: "6"                               // incrémente pour forcer le rechargement du cache (?v=)
 };
 
 /* Utilitaires globaux (chargés avant tout le reste) */
@@ -383,15 +444,15 @@ window.Arena = {
   playable(g) { return !g.embed || /^https:\/\//.test(this.embedUrl(g)) },
   /* jeux tirables = actifs + jouables + (thème de l'arène si défini) */
   enabled() {
-    let l = this.games.filter(g => !this.isOff(g) && this.playable(g));
+    let l = this.games.filter(g => !g.group && !this.isOff(g) && this.playable(g));
     if (this.cfg.theme) { const t = l.filter(g => g.cat == this.cfg.theme); if (t.length) l = t }
-    return l.length ? l : this.games.filter(g => !g.embed);
+    return l.length ? l : this.games.filter(g => !g.embed && !g.group);
   },
   /* Le jeu d'un match est dérivé de l'id du match : les 2 clients calculent la même chose,
      sans dépendre de la liste de jeux codée côté serveur. Un jeu imposé par l'admin l'emporte. */
   pick(mid) {
     const f = this.byId[this.cfg.forced];
-    if (f && this.playable(f)) return f;
+    if (f && this.playable(f) && !f.group) return f;
     const l = this.enabled(); let h = 0;
     for (const c of String(mid)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return l[h % l.length];
@@ -419,13 +480,47 @@ Arena.readSettings = rows => {
     if (r.key == "arena_end") end = Date.parse(r.value) || 0;
     if (r.key == "arena_cfg" && r.value && typeof r.value == "object") {
       const before = JSON.stringify(Arena.cfg);
-      Arena.cfg = { id: 0, name: "", theme: "", forced: "", ...r.value, mods: Array.isArray(r.value.mods) ? r.value.mods : [] };
+      Arena.cfg = { id: 0, name: "", theme: "", forced: "", mode: "duo", ...r.value, mods: Array.isArray(r.value.mods) ? r.value.mods : [] };
       if (JSON.stringify(Arena.cfg) != before && Arena.hooks.cfg) Arena.hooks.cfg(Arena.cfg);
     }
   });
   Arena.arenaEnd = end;
   if (Arena.hooks.arenaEnd) Arena.hooks.arenaEnd();
 };
+
+/* Jeu de groupe : 2 à 6 joueurs (libre), 4 joueurs en équipes (jeux marqués teamOk), ou jeux duel à 2 */
+Arena.pickGroup = (mid, n, team) => {
+  const ok = g => !Arena.isOff(g) && (team ? !!g.teamOk && n == 4
+    : g.group ? n >= (g.min || 2) && n <= (g.max || 6) : n == 2 && !g.embed && Arena.playable(g));
+  const l = Arena.games.filter(ok);
+  if (!l.length) return null;
+  const f = Arena.byId[Arena.cfg.forced];
+  if (f && ok(f)) return f;
+  let h = 0; for (const c of String(mid)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return l[h % l.length];
+};
+
+/* Liste d'historique (classement, admin). imgOf(chemin) -> url signée, optionnel (captures : admin seulement) */
+Arena.historyHtml = (list, uid, imgOf) => list.length ? list.map(h => {
+  const pl = h.players || [], names = pl.map(p => p.name).join(" · ");
+  const teamWin = (h.winner == "tA" && pl.slice(0, 2).some(p => p.id == uid)) || (h.winner == "tB" && pl.slice(2, 4).some(p => p.id == uid));
+  const win = h.winner == "p1" ? (pl[0] || {}).id : h.winner == "p2" ? (pl[1] || {}).id : h.winner;
+  const me = h.me || {};
+  let res;
+  if (h.status == "void") res = "🚫 annulé";
+  else if (h.status == "done") res = win == "d" ? "🤝 nul" : (win == uid || teamWin) ? "🏆 victoire" : win ? "défaite" : "—";
+  else if (h.status == "playing") res = "⏳ en cours";
+  else res = "⚖️ à juger";
+  const game = (Arena.byId[h.game] || {}).name || "Partie";
+  const img = me.proof && imgOf && imgOf(me.proof);
+  return `<div class="hl"><b>${esc(game)}</b> · ${esc(names)}<div>${res}${me.score ? " · score : " + esc(me.score) : ""}</div>` +
+    (img ? `<a href="${esc(img)}" target="_blank" rel="noopener"><img class="lv-img" src="${esc(img)}" alt="capture"></a>` : "") +
+    `<small>${new Date(h.at).toLocaleString("fr-FR")}</small></div>`;
+}).join("") : '<p class="mut">Aucune partie pour l’instant</p>';
+
+/* Avatar : photo (URL) ou emoji */
+Arena.avHtml = av => av && /^https:\/\//.test(av) ? `<img class="avi" src="${esc(av)}" alt="">` : esc(av || "🙂");
+
 
 /* Catalogue des modificateurs et thèmes d'arène (réglés par l'admin au lancement d'une arène).
    Les jeux lisent un modificateur avec Arena.mod("turbo"). */
@@ -442,7 +537,8 @@ Arena.THEMES = [
   { id: "reflexes", icon: "⚡", name: "Soirée Réflexes" },
   { id: "cerveau",  icon: "🧠", name: "Soirée Cerveau" },
   { id: "plateau",  icon: "♟", name: "Soirée Plateau" },
-  { id: "externe",  icon: "🌐", name: "Soirée Jeux externes" }
+  { id: "externe",  icon: "🌐", name: "Soirée Jeux externes" },
+  { id: "multi",    icon: "👥", name: "Soirée à plusieurs" }
 ];
 Arena.themeOf = id => Arena.THEMES.find(t => t.id == id) || Arena.THEMES[0];
 
@@ -1169,6 +1265,241 @@ Arena.register(Arena.boardGame(OT));
   Arena.register(Arena.boardGame(G));
 })();
 
+/* ===== games/mot/mot.js ===== */
+/* Mot caché — tout le monde cherche le même mot de 5 lettres, 6 essais chacun.
+   Le premier à le trouver gagne (temps de résolution). Les autres voient seulement la progression. */
+(() => {
+  const WORDS = ["PLAGE", "FRUIT", "LIVRE", "ROUTE", "PORTE", "FORET", "PLUIE", "NUAGE", "TABLE", "CHAMP", "ECOLE",
+    "VERRE", "SABLE", "GLACE", "TIGRE", "OCEAN", "MAGIE", "PIANO", "NUITS", "ROCHE", "BRIQUE", "CRAYON"];
+  const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]/g, "");
+  /* c = bien placée, p = présente ailleurs, a = absente (gère les lettres en double) */
+  const score = (w, g) => {
+    const r = Array(5).fill("a"), cnt = {};
+    for (let i = 0; i < 5; i++) if (g[i] === w[i]) r[i] = "c"; else cnt[w[i]] = (cnt[w[i]] || 0) + 1;
+    for (let i = 0; i < 5; i++) if (r[i] !== "c" && cnt[g[i]] > 0) { r[i] = "p"; cnt[g[i]]-- }
+    return r;
+  };
+  Arena.register({
+    id: "mot", cat: "multi", name: "Mot caché", icon: "🔤", native: 1, net: 1, group: 1, teamOk: 1, min: 2, max: 6,
+    hint: "Trouve le mot de 5 lettres avant les autres · 6 essais",
+    start(el, end, net) {
+      const n = net.n, me = net.members[net.side], nm = u => (Arena.players.find(p => p.id == u) || { name: "?" }).name;
+      const word = Arena.shuffle(WORDS, Arena.rng("mot:" + net.mid))[0];
+      const z = document.createElement("div"); z.className = "gz mt";
+      z.innerHTML = '<div class="big-msg mt-m">Connexion…</div><div class="mt-board"></div>' +
+        '<div class="mt-row"><input class="mt-in" maxlength="5" disabled autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 lettres"><button class="mt-ok" disabled>Valider</button></div>' +
+        '<div class="mt-peers"></div>';
+      el.append(z);
+      const msg = z.querySelector(".mt-m"), board = z.querySelector(".mt-board"), inp = z.querySelector(".mt-in"),
+        okb = z.querySelector(".mt-ok"), peers = z.querySelector(".mt-peers");
+      const rows = [];
+      for (let r = 0; r < 6; r++) {
+        const row = document.createElement("div"); row.className = "mt-r";
+        row.innerHTML = '<span class="mt-c"></span>'.repeat(5); board.append(row); rows.push([...row.children]);
+      }
+      const guesses = [], prog = {}, fins = new Map(), tgt = {};
+      let state = 0, t0 = 0, solved = null, done = 0, cd, tm, beat, fin = false;
+      const renderPeers = () => {
+        peers.innerHTML = net.members.map(u => {
+          const p = prog[u] || { n: 0, ok: 0 }, cells = "■".repeat(p.n);
+          return `<div>${esc(nm(u))}${u == me ? " (toi)" : ""} : ${cells || "—"}${p.ok ? " ✔" : ""}</div>`;
+        }).join("");
+      };
+      const check = () => { if (!done && fins.size >= n) resolve(false) };
+      const resolve = force => {
+        if (done) return;
+        let winner = null, best = Infinity;
+        for (const [u, t] of fins) if (t != null && t < best) { best = t; winner = u }
+        done = 1; clearInterval(beat); clearTimeout(tm);
+        msg.textContent = winner ? nm(winner) + " a trouvé le mot en premier !" : "Personne n’a trouvé le mot";
+        setTimeout(() => end(winner || "d"), 1500);
+      };
+      const finish = t => {
+        if (fin) return; fin = true; solved = t; state = 3; inp.disabled = true; okb.disabled = true;
+        msg.textContent = t != null ? `Trouvé en ${(t / 1000).toFixed(1)} s · en attente des autres…` : "Plus d’essais · en attente des autres…";
+        const send = () => net.send("fin", { t: solved });
+        send(); beat = setInterval(send, 700);
+        fins.set(me, solved); check();
+      };
+      const submit = () => {
+        if (state !== 2) return;
+        const g = norm(inp.value);
+        if (g.length !== 5) { msg.textContent = "Il faut exactement 5 lettres"; return }
+        const r = score(word, g), row = guesses.length; guesses.push(g);
+        rows[row].forEach((c, i) => { c.textContent = g[i]; c.className = "mt-c " + ({ c: "ok", p: "mid", a: "ko" })[r[i]] });
+        inp.value = "";
+        prog[me] = { n: guesses.length, ok: g === word ? 1 : 0 }; renderPeers();
+        net.send("pr", { n: guesses.length, ok: g === word ? 1 : 0 });
+        if (g === word) return finish(performance.now() - t0);
+        if (guesses.length === 6) return finish(null);
+        msg.textContent = "Raté, encore !";
+      };
+      okb.onclick = submit;
+      inp.onkeydown = e => { if (e.key === "Enter") submit() };
+      net.on("pr", p => { prog[p.from] = { n: p.n, ok: p.ok }; renderPeers() });
+      net.on("fin", p => { fins.set(p.from, p.t === undefined ? null : p.t); check() });
+      net.on("ready", () => {
+        cd = Arena.countdown(c => msg.textContent = "Prêt… " + c, () => {
+          state = 2; msg.textContent = "Trouve le mot de 5 lettres !"; inp.disabled = false; okb.disabled = false; inp.focus();
+          t0 = performance.now(); renderPeers();
+          tm = setTimeout(() => { if (!done) { if (!fin) finish(null); resolve(true) } }, 150000);
+        });
+      });
+      renderPeers();
+      return () => { done = 1; clearInterval(beat); clearTimeout(tm); cd && cd() };
+    }
+  });
+})();
+
+/* ===== games/royale/royale.js ===== */
+/* Battle royale — pierre-feuille-ciseaux à plusieurs. Chaque manche, tous choisissent en même temps.
+   Si deux choix différents sont présents, le choix battu est éliminé. Le dernier debout gagne.
+   Un joueur absent 25 s est éliminé. Tous les clients calculent la même chose à partir des mêmes choix. */
+(() => {
+  const SYM = ["✊", "✋", "✌️"];
+  const beats = (a, b) => (a - b + 3) % 3 === 1;   // 0 pierre · 1 feuille · 2 ciseaux
+  Arena.register({
+    id: "royale", cat: "multi", name: "Battle royale", icon: "🪓", native: 1, net: 1, group: 1, teamOk: 1, min: 2, max: 6,
+    hint: "Pierre-feuille-ciseaux à plusieurs : le choix battu est éliminé à chaque manche",
+    start(el, end, net) {
+      const me = net.members[net.side], nm = u => (Arena.players.find(p => p.id == u) || { name: "?" }).name;
+      const z = document.createElement("div"); z.className = "gz ry";
+      z.innerHTML = '<div class="big-msg ry-m">Connexion…</div><div class="ry-players"></div><div class="ry-btns">' +
+        SYM.map((s, i) => `<button data-c="${i}" disabled>${s}</button>`).join("") + "</div>";
+      el.append(z);
+      const msg = z.querySelector(".ry-m"), pl = z.querySelector(".ry-players"), btns = [...z.querySelectorAll("button")];
+      let alive = net.members.slice(), round = 0, mine = null, picks = {}, resolved = {}, done = 0, resend, tmo, cd;
+      const draw = () => {
+        const P = picks[round] || {};
+        pl.innerHTML = net.members.map(u => {
+          const out = !alive.includes(u);
+          return `<span class="ry-p ${out ? "out" : ""}">${esc(nm(u))}${u == me ? " (toi)" : ""}${!out && P[u] != null ? " ✓" : ""}</span>`;
+        }).join("");
+      };
+      const setButtons = on => btns.forEach(b => { b.disabled = !on; b.classList.toggle("on", false) });
+      const sendPick = () => { if (mine != null && !done && alive.includes(me)) net.send("pick", { r: round, c: mine }) };
+      const tryRound = force => {
+        if (done || resolved[round]) return;
+        const r = round, P = picks[r] || {};
+        const missing = alive.filter(u => P[u] == null);
+        if (missing.length && !force) return;
+        resolved[r] = 1; clearTimeout(tmo);
+        alive = alive.filter(u => !missing.includes(u));
+        const present = alive.map(u => P[u]);
+        const set = [...new Set(present)];
+        let lost = null;
+        if (set.length === 2) lost = beats(set[0], set[1]) ? set[1] : set[0];
+        const out = lost == null ? [] : alive.filter(u => P[u] === lost);
+        alive = alive.filter(u => !out.includes(u));
+        const show = set.map(c => SYM[c]).join(" contre ");
+        const gone = [...missing, ...out].map(nm);
+        msg.textContent = (set.length ? show + " · " : "") + (gone.length ? gone.join(", ") + (gone.length > 1 ? " éliminés" : " éliminé") : "Égalité, personne ne sort");
+        draw();
+        if (alive.length <= 1) {
+          done = 1; clearInterval(resend);
+          const w = alive[0] || "d";
+          msg.textContent += w == "d" ? "" : " · " + nm(w) + " est le dernier debout !";
+          setTimeout(() => end(w), 1800); return;
+        }
+        setTimeout(() => {
+          round = r + 1; mine = null;
+          setButtons(alive.includes(me));
+          msg.textContent = alive.includes(me) ? "Manche " + (round + 1) + " · choisis !" : "Tu es éliminé · tu regardes la suite";
+          draw(); tmo = setTimeout(() => tryRound(true), 25000);
+        }, 1700);
+      };
+      btns.forEach(b => b.onclick = () => {
+        if (done || mine != null || !alive.includes(me)) return;
+        mine = +b.dataset.c; btns.forEach(x => x.disabled = true); b.classList.add("on");
+        msg.textContent = "Choix envoyé, en attente des autres…";
+        picks[round] = picks[round] || {}; picks[round][me] = mine; sendPick(); draw(); tryRound(false);
+      });
+      net.on("pick", p => {
+        if (done) return;
+        picks[p.r] = picks[p.r] || {};
+        picks[p.r][p.from] = p.c;
+        if (p.r === round) { draw(); tryRound(false) }
+      });
+      net.on("ready", () => {
+        draw();
+        cd = Arena.countdown(c => msg.textContent = "Prêt… " + c, () => {
+          setButtons(true); msg.textContent = "Manche 1 · choisis !";
+          resend = setInterval(sendPick, 800);
+          tmo = setTimeout(() => tryRound(true), 25000);
+        });
+      });
+      draw();
+      return () => { done = 1; clearInterval(resend); clearTimeout(tmo); cd && cd() };
+    }
+  });
+})();
+
+/* ===== games/pluspro/pluspro.js ===== */
+/* Plus ou moins — un nombre secret entre 1 et 100 (identique pour tous, graine = id du match).
+   Chacun propose un nombre ; tout le monde voit les propositions et les indices (plus / moins).
+   Dès qu'un joueur trouve, tous envoient leur temps ; le plus rapide gagne. */
+(() => {
+  Arena.register({
+    id: "pluspro", cat: "multi", name: "Plus ou moins", icon: "🔢", native: 1, net: 1, group: 1, min: 2, max: 6,
+    hint: "Trouve le nombre secret entre 1 et 100 · tout le monde voit les indices",
+    start(el, end, net) {
+      const me = net.members[net.side], nm = u => (Arena.players.find(p => p.id == u) || { name: "?" }).name;
+      const secret = 1 + Math.floor(Arena.rng("pluspro:" + net.mid)() * 100);
+      const z = document.createElement("div"); z.className = "gz pp";
+      z.innerHTML = '<div class="big-msg pp-m">Connexion…</div><div class="pp-row"><input class="pp-in" type="number" min="1" max="100" inputmode="numeric" disabled placeholder="1 à 100"><button class="pp-ok" disabled>Proposer</button></div><div class="pp-log"></div>';
+      el.append(z);
+      const msg = z.querySelector(".pp-m"), inp = z.querySelector(".pp-in"), okb = z.querySelector(".pp-ok"), log = z.querySelector(".pp-log");
+      const fins = new Map(), lines = [];
+      let state = 0, t0 = 0, myHit = null, known = false, done = 0, beat = null, cd = null, tm = null;
+      const addLog = html => { lines.unshift(html); log.innerHTML = lines.slice(0, 30).join("") };
+      const hintOf = v => v === secret ? "🎯 bravo !" : v < secret ? "plus ↑" : "moins ↓";
+      const resolve = () => {
+        if (done) return;
+        let w = null, best = Infinity;
+        for (const [u, t] of fins) if (t != null && t < best) { best = t; w = u }
+        done = 1; clearInterval(beat); clearTimeout(tm);
+        msg.textContent = w ? nm(w) + " a trouvé " + secret + " en premier !" : "Personne n’a trouvé";
+        setTimeout(() => end(w || "d"), 1500);
+      };
+      const check = () => { if (!done && fins.size >= net.n) resolve() };
+      /* dès que quelqu'un a trouvé, chacun envoie son temps (null s'il n'a pas trouvé) jusqu'à recevoir tous les autres */
+      const becomeKnown = () => {
+        if (known) return; known = true; state = 3; inp.disabled = true; okb.disabled = true;
+        msg.textContent = myHit != null ? "Trouvé ! En attente des autres…" : "Quelqu’un a trouvé · en attente des autres…";
+        const send = () => net.send("fin", { t: myHit }); send(); beat = setInterval(send, 700);
+        fins.set(me, myHit); check();
+      };
+      const submit = () => {
+        if (state !== 2) return;
+        const v = Math.round(+inp.value);
+        if (!(v >= 1 && v <= 100)) { msg.textContent = "Entre un nombre de 1 à 100"; return }
+        inp.value = "";
+        const hit = v === secret;
+        if (hit) myHit = performance.now() - t0;
+        net.send("g", { n: v, hit: hit ? 1 : 0 });
+        addLog(`<div>${esc(nm(me))} : ${v} → ${hintOf(v)}</div>`);
+        if (hit) return becomeKnown();
+        msg.textContent = v < secret ? "Plus grand…" : "Plus petit…";
+      };
+      okb.onclick = submit;
+      inp.onkeydown = e => { if (e.key === "Enter") submit() };
+      net.on("g", p => {
+        addLog(`<div>${esc(nm(p.from))} : ${p.n} → ${hintOf(p.n)}</div>`);
+        if (p.hit) becomeKnown();
+      });
+      net.on("fin", p => { fins.set(p.from, p.t === undefined ? null : p.t); becomeKnown(); check() });
+      net.on("ready", () => {
+        cd = Arena.countdown(c => msg.textContent = "Prêt… " + c, () => {
+          state = 2; msg.textContent = "Propose un nombre entre 1 et 100"; inp.disabled = false; okb.disabled = false; inp.focus();
+          t0 = performance.now();
+          tm = setTimeout(() => { if (!done) { becomeKnown(); resolve() } }, 120000);
+        });
+      });
+      return () => { done = 1; clearInterval(beat); clearTimeout(tm); cd && cd() };
+    }
+  });
+})();
+
 /* ===== games/embeds/embeds.js ===== */
 /* Jeux externes chargés dans une iframe. Le résultat est déclaré à la main par les 2 joueurs
    (meilleur score / meilleur temps dans le temps imparti). URL modifiable depuis l'admin, avec bouton « Tester ».
@@ -1201,10 +1532,9 @@ Arena.register(Arena.boardGame(OT));
 ].forEach(g => Arena.register({ ...g, cat: "externe", embed: 1 }));
 
 Arena.loadGames = () => Promise.resolve();   /* tous les jeux sont déjà inclus dans ce fichier */
-/* Couche temps réel (Supabase) côté joueur : auth anonyme, classement, matchmaking, canal de jeu. */
+/* Couche temps réel (Supabase) côté joueur : auth anonyme, classement, matchmaking (duo et groupe), canal de jeu. */
 Arena.startLive = () => {
-  /* ?slot=2 dans l'adresse = identité séparée : permet de jouer contre soi-même dans 2 onglets du même navigateur
-     (sinon les 2 onglets partagent la même session anonyme, donc le même joueur) */
+  /* ?slot=2 dans l'adresse = identité séparée : permet de jouer contre soi-même dans 2 onglets du même navigateur */
   const slot = (new URLSearchParams(location.search).get("slot") || "").replace(/[^\w-]/g, "").slice(0, 12);
   const sb = Arena.makeClient({ realtime: { params: { eventsPerSecond: 30 } }, auth: { storageKey: "sb-arena-player" + (slot ? "-" + slot : "") } });
   if (!sb) return null;
@@ -1213,7 +1543,7 @@ Arena.startLive = () => {
   L.refresh = async () => {
     const { data } = await sb.from("players").select("*").order("score", { ascending: false });
     if (!data) return;
-    Arena.players = data.map(r => ({ id: r.id, name: r.pseudo, s: r.score, w: r.wins, l: r.losses, d: r.draws, me: r.id == L.uid }));
+    Arena.players = data.map(r => ({ id: r.id, name: r.pseudo, av: r.avatar, s: r.score, w: r.wins, l: r.losses, d: r.draws, me: r.id == L.uid }));
     Arena.me = Arena.players.find(p => p.me) || Arena.me; Arena.emit();
   };
   L.sync = async () => { const { data } = await sb.from("settings").select("*"); Arena.readSettings(data) };
@@ -1231,24 +1561,33 @@ Arena.startLive = () => {
       session = r.data.session;
     }
     L.uid = session.user.id;
-    const j = await sb.rpc("join_arena", { p_pseudo: pseudo });
+    const av0 = ls.get("arena_avatar") || "🙂";
+    const j = await sb.rpc("join_arena", { p_pseudo: pseudo, p_avatar: av0 == "photo" ? "🙂" : av0 });
+    if (av0 == "photo" && ls.get("arena_photo")) {           // photo choisie à l'accueil : on l'envoie puis on met à jour le profil
+      const url = await L.uploadPhoto(ls.get("arena_photo"));
+      if (url) await sb.rpc("join_arena", { p_pseudo: pseudo, p_avatar: url });
+    }
     await L.refresh(); await L.sync();
     sb.channel("lb").on("postgres_changes", { event: "*", schema: "public", table: "players" }, L.refresh).subscribe();
     setInterval(() => { L.sync(); L.refresh() }, 5000);       // filet de sécurité si le temps réel est coupé
     return j.error ? j.error.message : null;
   };
 
-  /* jeu tiré pour ce match (affiché dans l'admin) */
+  /* photo de profil : 128 px, dossier = id du joueur (règles du bucket avatars) */
+  L.uploadPhoto = async dataUrl => {
+    const blob = await (await fetch(dataUrl)).blob(), path = L.uid + "/avatar.jpg";
+    const up = await sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+    if (up.error) { console.error("photo : " + up.error.message); return null }
+    return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+  };
+
   L.setGame = (mid, gid) => { sb.rpc("set_match_game", { p_match: mid, p_game: gid }) };
 
-  /* jeu externe : envoie le score + la capture d'écran (obligatoire sauf abandon). Le serveur ne donne AUCUN point :
-     c'est l'admin qui juge. Lève une Error en cas d'échec. */
+  /* jeu externe : score + capture d'écran (obligatoire sauf abandon). Aucun point : c'est l'admin qui juge. */
   L.sendProof = async (mid, score, blob, path) => {
     if (blob) {
       const up = await sb.storage.from("proofs").upload(path, blob, { contentType: blob.type || "image/jpeg" });
       if (up.error) throw new Error("envoi de la capture : " + up.error.message);
-    }
-    if (blob) {
       const v = await sb.functions.invoke("verify-proof", { body: { match_id: mid, path } });
       if (v.error || !v.data?.ok) throw new Error(v.data?.reason || "vérification de la capture indisponible");
     }
@@ -1258,15 +1597,16 @@ Arena.startLive = () => {
   };
 
   L.report = (g, k) => { L.done.add(g.mid); sb.rpc("report_result", { p_match: g.mid, p_result: k }).then(L.refresh) };
+  /* groupe : v = uuid du vainqueur, 'd' (nul) ou 'x' (annulé). Points seulement si tous sont d'accord. */
+  L.groupReport = (mid, v) => { L.done.add(mid); sb.rpc("group_report", { p_match: mid, p_result: v }).then(L.refresh) };
 
-  /* cherche un match tant que can() est vrai ; cb(match) une fois trouvé. Retourne stop() */
   /* cherche un match tant que can() est vrai ; cb(match) une fois trouvé ; info(erreur|null) à chaque tentative */
-  L.findMatch = (can, cb, info) => {
+  const find = (fn, can, cb, info, args) => {
     clearInterval(L.poll);
     const tick = async () => {
       if (L.busy || !can()) return; L.busy = 1;
       try {
-        const r = await sb.rpc("find_match");           // renvoie un match À MOI, non encore déclaré, ou null (= en attente)
+        const r = await sb.rpc(fn, args || {});                          // renvoie un match À MOI, non déclaré, ou null (= en attente)
         info && info(r.error ? r.error.message : null);
         if (!r.error && r.data && can()) {
           const m = (await sb.from("matches").select("*").eq("id", r.data).single()).data;
@@ -1278,9 +1618,10 @@ Arena.startLive = () => {
     tick(); L.poll = setInterval(tick, 1800);
     return () => clearInterval(L.poll);
   };
+  L.findMatch = (can, cb, info) => find("find_match", can, cb, info);   // duel
+  L.findGroup = (can, cb, info, teams) => find("find_group", can, cb, info, { p_teams: !!teams });   // groupe 2-6, ou équipes 2 contre 2
 
-  /* canal de jeu d'un match : net.send(event, payload) / net.on(event, fn) ; "ready" = les 2 joueurs sont connectés.
-     Événements réservés : hi, ack, ready. Un seul handler par événement. */
+  /* canal de jeu duel : net.send / net.on ; "ready" = les 2 joueurs sont connectés. */
   L.net = F => {
     const ch = sb.channel("m:" + F.mid, { config: { broadcast: { self: false } } }), h = {}, snd = (e, p) => ch.send({ type: "broadcast", event: e, payload: p || {} });
     let up = 0, closed = 0;
@@ -1293,13 +1634,56 @@ Arena.startLive = () => {
       close: () => { if (closed) return; closed = 1; setTimeout(() => sb.removeChannel(ch), 1500) }
     };
   };
+
+  /* canal de jeu de groupe (2 à 6) : ready quand TOUS les autres membres ont répondu.
+     Chaque message porte from = uid de l'expéditeur. Renvoyé toutes les secondes tant que le groupe n'est pas prêt. */
+  L.netN = F => {
+    const ch = sb.channel("m:" + F.mid, { config: { broadcast: { self: false } } }), h = {}, seen = new Set();
+    let up = 0, closed = 0, beat = null;
+    const snd = (e, p) => ch.send({ type: "broadcast", event: e, payload: Object.assign({ from: L.uid }, p || {}) });
+    const check = () => { if (!up && seen.size >= F.n - 1) { up = 1; clearInterval(beat); h.ready && h.ready() } };
+    ch.on("broadcast", { event: "*" }, m => {
+      const p = m.payload || {}, e = m.event;
+      if (p.from && p.from != L.uid) { seen.add(p.from); if (e == "hi") snd("ack") }
+      if (e == "hi" || e == "ack") return check();
+      h[e] && h[e](p);
+    }).subscribe(st => { if (st == "SUBSCRIBED") { snd("hi"); beat = setInterval(() => { if (!up && !closed) snd("hi") }, 1000) } });
+    return {
+      side: F.side, n: F.n, mid: F.mid, members: F.members,
+      send: snd, on: (e, f) => { h[e] = f }, has: e => !!h[e], isReady: () => !!up,
+      close: () => { if (closed) return; closed = 1; clearInterval(beat); setTimeout(() => sb.removeChannel(ch), 1500) }
+    };
+  };
   return L;
 };
 
-/* Accueil : on ne peut entrer dans l'arène qu'avec un pseudo valide. */
+/* Accueil : pseudo + avatar (emoji ou photo). On ne peut entrer dans l'arène qu'avec un pseudo valide. */
 Arena.page("home", () => {
+  const AV = ["🙂", "😎", "🦊", "🐸", "🐼", "🦄", "🤖", "👾", "🐙", "🔥", "⚡", "🎯"];
   const saved = cleanName(ls.get("arena_name"));
-  const nm = $("#nm"), err = $("#err");
+  const nm = $("#nm"), err = $("#err"), box = $("#avs");
+  let av = ls.get("arena_avatar") || "🙂";
+  const draw = () => {
+    const photo = ls.get("arena_photo");
+    box.innerHTML = (photo ? `<button type="button" class="av ${av === "photo" ? "on" : ""}" data-a="photo"><img class="avi" src="${photo}" alt=""></button>` : "") +
+      AV.map(a => `<button type="button" class="av ${a === av ? "on" : ""}" data-a="${a}">${a}</button>`).join("");
+  };
+  draw();
+  box.onclick = e => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    av = b.dataset.a; ls.set("arena_avatar", av); draw();
+  };
+  /* photo : recadrée en carré 128 px (JPEG léger) et gardée sur l'appareil */
+  $("#phf").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f), S = 128, c = document.createElement("canvas"); c.width = c.height = S;
+      const k = Math.max(S / bmp.width, S / bmp.height), w = bmp.width * k, h = bmp.height * k;
+      c.getContext("2d").drawImage(bmp, (S - w) / 2, (S - h) / 2, w, h);
+      ls.set("arena_photo", c.toDataURL("image/jpeg", .8));
+      av = "photo"; ls.set("arena_avatar", av); draw();
+    } catch (x) { err.textContent = "Photo illisible, essaie une autre image" }
+  };
   if (saved) {
     nm.value = saved;
     const c = $("#cont"); c.hidden = false; c.textContent = "Continuer en tant que « " + saved + " »";
@@ -1315,7 +1699,7 @@ Arena.page("home", () => {
   nm.oninput = () => err.textContent = "";
 });
 
-/* Page arène : lobby, matchmaking, tirage du jeu, déroulé d'une partie, minuteur, classement, modificateurs. */
+/* Page arène : lobby, matchmaking (duel ou groupe 2-6), tirage du jeu, déroulé, minuteur, classement, historique, TV. */
 Arena.page("arena", () => {
   const A = { paused: true, g: null, over: false, arenaOn: false, streak: 0, cfgId: null };
   const PTS = CFG.PTS, MED = ["🥇", "🥈", "🥉"];
@@ -1327,18 +1711,28 @@ Arena.page("arena", () => {
   const cleanup = g => { clearTimeout(g.wd); try { g.stop && g.stop() } catch (e) { console.error(e) } g.netc && g.netc.close() };
   let tt; const toast = t => { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 4500) };
   const renderScore = () => { $("#sc").textContent = (Arena.me ? Arena.me.s + " pts" : "") + (A.streak >= 2 ? "  🔥" + A.streak : "") };
+  const nameOf = id => (Arena.players.find(p => p.id == id) || { name: "?" }).name;
 
-  /* ---------- classement ---------- */
+  /* ---------- classement (cliquable : historique du joueur) ---------- */
   Arena.onRanking(b => {
-    $("#lb").innerHTML = b.map((p, i) => `<li class="${p.me ? "me" : ""}"><span class="n">${MED[i] || i + 1}</span><span class="nm">${esc(p.name)} ${[[p.w >= 1, "🎯", "Première victoire"], [p.w >= 5, "🔥", "5 victoires"], [p.w >= 3 && !p.l, "🛡", "Invaincu"], [p.w + p.l + p.d >= 10, "🎮", "10 parties"]].filter(x => x[0]).map(x => `<span title="${x[2]}">${x[1]}</span>`).join("")}<br><small>${p.w}V ${p.d}N ${p.l}D</small></span><span class="p">${p.s}</span></li>`).join("");
+    $("#lb").innerHTML = b.map((p, i) => `<li data-id="${esc(p.id)}" class="${p.me ? "me" : ""}"><span class="n">${MED[i] || i + 1}</span><span class="nm">${Arena.avHtml(p.av)} ${esc(p.name)} ${[[p.w >= 1, "🎯", "Première victoire"], [p.w >= 5, "🔥", "5 victoires"], [p.w >= 3 && !p.l, "🛡", "Invaincu"], [p.w + p.l + p.d >= 10, "🎮", "10 parties"]].filter(x => x[0]).map(x => `<span title="${x[2]}">${x[1]}</span>`).join("")}<br><small>${p.w}V ${p.d}N ${p.l}D</small></span><span class="p">${p.s}</span></li>`).join("");
     renderScore();
   });
+  $("#lb").onclick = async e => {
+    const li = e.target.closest("li[data-id]"); if (!li || !LIVE) return;
+    const p = Arena.players.find(x => x.id == li.dataset.id) || { name: "?" };
+    modal(`<h3>${Arena.avHtml(p.av)} ${esc(p.name)}</h3><p class="mut">Chargement…</p><button id="hx">Fermer</button>`);
+    $("#hx").onclick = () => $("#ov").hidden = true;
+    const { data, error } = await LIVE.sb.rpc("player_history", { p_uid: li.dataset.id });
+    modal(`<h3>${Arena.avHtml(p.av)} ${esc(p.name)}</h3>` + (error ? `<p class="err">${esc(error.message)}</p>` : Arena.historyHtml(data || [], li.dataset.id)) + '<button id="hx">Fermer</button>');
+    $("#hx").onclick = () => $("#ov").hidden = true;
+  };
 
-  /* ---------- bannière : nom de l'arène, thème, modificateurs ---------- */
+  /* ---------- bannière : nom de l'arène, mode, thème, modificateurs ---------- */
   function applyCfg() {
     const c = Arena.cfg, th = Arena.themeOf(c.theme), f = Arena.byId[c.forced];
     const mods = c.mods.map(id => Arena.MODS.find(m => m.id == id)).filter(Boolean);
-    const chips = [...mods.map(m => `<span class="chip">${m.icon} ${esc(m.name)}</span>`), c.theme ? `<span class="chip">${th.icon} ${esc(th.name)}</span>` : "", f ? `<span class="chip">📌 ${esc(f.name)} imposé</span>` : ""].join("");
+    const chips = [`<span class="chip">${c.mode == "duo" ? "⚔️ Duels" : c.mode == "equipes" ? "🤝 Équipes 2 contre 2" : "👥 Groupes de 2 à 6"}</span>`, ...mods.map(m => `<span class="chip">${m.icon} ${esc(m.name)}</span>`), c.theme ? `<span class="chip">${th.icon} ${esc(th.name)}</span>` : "", f ? `<span class="chip">📌 ${esc(f.name)} imposé</span>` : ""].join("");
     const b = $("#banner"); b.hidden = !(c.name || chips);
     b.innerHTML = `<b>${esc(c.name || "Arène")}</b><div class="chips">${chips}</div>` + mods.map(m => `<small>${m.icon} <b>${esc(m.name)}</b> : ${esc(m.desc)}</small>`).join("");
     document.body.classList.toggle("disco", Arena.mod("disco"));
@@ -1364,8 +1758,8 @@ Arena.page("arena", () => {
   Arena.hooks.arenaEnd = onArenaChange;
 
   setInterval(() => {
-    const on = active();
-    $("#tm").textContent = on ? "⏱ " + mmss((Arena.arenaEnd - Date.now()) / 1e3) : "";
+    const on = active(), t = on ? "⏱ " + mmss((Arena.arenaEnd - Date.now()) / 1e3) : "";
+    $("#tm").textContent = t; const tv = $("#tvtm"); if (tv) tv.textContent = t;
     if (!on && A.arenaOn) return onArenaChange();   // fin à l’heure prévue, sans attendre la synchro
     const g = A.g;
     if (g && g.started && g.G.embed && !g.over && !g.dec) { if (--g.t <= 0) askScore(); else { const s = $("#stt"); if (s) s.textContent = g.G.hint; const p = $("#stamp"); if (p) p.textContent = stampText(g) } }
@@ -1384,12 +1778,14 @@ Arena.page("arena", () => {
   function queue() {
     if (A.over || A.paused || !LIVE || !active()) return;
     $("#lobby").hidden = false; $("#play").hidden = true; $("#jn").hidden = true;
+    const grp = Arena.cfg.mode !== "duo", teams = Arena.cfg.mode === "equipes";
     const wait = err => {
       const n = Arena.players.length;
-      lobbyMsg(err ? "⚠ Matchmaking : " + err : "🔎 Recherche d’un adversaire… " + (n < 2 ? "Tu es seul dans l’arène : invite un pote (pour tester seul, ouvre un 2e onglet avec ?slot=2 dans l’adresse)." : n + " joueurs inscrits."));
+      lobbyMsg(err ? "⚠ Matchmaking : " + err : (grp ? "🔎 Recherche de 2 à 6 joueurs… " : "🔎 Recherche d’un adversaire… ") + (n < 2 ? "Tu es seul dans l’arène : invite un pote (pour tester seul, ouvre un 2e onglet avec ?slot=2 dans l’adresse)." : n + " joueurs inscrits."));
     };
     wait();
-    LIVE.findMatch(() => !A.over && !A.paused && !A.g, onMatch, wait);
+    const can = () => !A.over && !A.paused && !A.g;
+    if (grp) LIVE.findGroup(can, onGroup, wait, teams); else LIVE.findMatch(can, onMatch, wait);
   }
 
   /* tirage animé du jeu (machine à sous), puis départ */
@@ -1401,6 +1797,7 @@ Arena.page("arena", () => {
     setTimeout(() => { clearInterval(iv); if (!A.over) $("#ov").hidden = true; cb() }, 3300);
   }
 
+  /* duel */
   async function onMatch(m) {
     await Promise.all([LIVE.sync(), LIVE.refresh()]);          // même config + même liste de joueurs que l'adversaire
     if (A.over || A.paused || A.g) return;
@@ -1410,20 +1807,41 @@ Arena.page("arena", () => {
     LIVE.setGame(m.id, G.id);
     const g = A.g = { G, opp, mid: m.id, code: String(m.id).slice(0, 4).toUpperCase(), side, over: 0, started: 0, t: Arena.mod("rush") ? 90 : CFG.EMB_SEC };
     $("#lobby").hidden = true; $("#play").hidden = false; $("#box").innerHTML = ""; $("#st").textContent = "";
-    $("#gn").textContent = G.icon + " " + G.name; $("#op").textContent = "vs " + opp.name; $("#dc").hidden = !G.embed;
+    $("#gn").textContent = G.icon + " " + G.name; $("#op").textContent = "vs " + opp.name; $("#dc").hidden = !G.embed; $("#rs").hidden = false;
     intro(G, opp, () => { if (A.g === g && !g.over && !A.over) launchGame(g) });
+  }
+
+  /* groupe de 2 à 6 */
+  async function onGroup(m) {
+    await Promise.all([LIVE.sync(), LIVE.refresh()]);
+    if (A.over || A.paused || A.g) return;
+    const ids = m.players, n = ids.length, side = ids.indexOf(LIVE.uid);
+    if (side < 0) return;
+    const names = ids.map(nameOf), team = !!m.team;
+    const G = Arena.pickGroup(m.id, n, team);
+    if (!G) { lobbyMsg("Aucun jeu disponible pour " + n + " joueurs" + (team ? " en équipes" : "")); return }
+    LIVE.setGame(m.id, G.id);
+    const mine = team ? (side < 2 ? names.slice(0, 2) : names.slice(2, 4)) : null;
+    const oppName = team ? (side < 2 ? names.slice(2, 4) : names.slice(0, 2)).join(" & ") : names.filter((_, i) => i != side).join(", ");
+    const g = A.g = { G, opp: { name: team ? "l’équipe " + oppName : oppName }, mid: m.id, code: String(m.id).slice(0, 4).toUpperCase(), side, n, members: ids, group: 1, team, mapDuel: !G.group, over: 0, started: 0, t: CFG.EMB_SEC };
+    $("#lobby").hidden = true; $("#play").hidden = false; $("#box").innerHTML = ""; $("#st").textContent = "";
+    $("#gn").textContent = G.icon + " " + G.name;
+    $("#op").textContent = team ? "Ton équipe : " + mine.join(" & ") + " · Adversaires : " + oppName : n + " joueurs : " + names.join(", ");
+    $("#dc").hidden = true; $("#rs").hidden = !!G.group;       // un jeu à plusieurs ne se quitte pas (le vainqueur doit être désigné)
+    intro(G, { name: n + " joueurs" }, () => { if (A.g === g && !g.over && !A.over) launchGame(g) });
   }
 
   function launchGame(g) {
     const { G } = g, box = $("#box"); g.started = 1;
     try {
       if (G.embed) return mountEmbed(G, box);
-      const net = G.net ? LIVE.net({ mid: g.mid, side: g.side }) : null; g.netc = net;
+      const net = g.group ? LIVE.netN({ mid: g.mid, side: g.side, n: g.n, members: g.members }) : (G.net ? LIVE.net({ mid: g.mid, side: g.side }) : null);
+      g.netc = net;
       $("#st").textContent = G.hint || "";
       g.stop = G.start(box, k => finish(k), net);
-      if (net && !net.has("rs")) net.on("rs", () => finish("w", "L’adversaire a abandonné"));
+      if (net && !g.group && !net.has("rs")) net.on("rs", () => finish("w", "L’adversaire a abandonné"));
       /* adversaire jamais connecté (onglet fermé…) : on annule sans point au lieu d'attendre indéfiniment */
-      if (net) g.wd = setTimeout(() => { if (!g.over && !net.isReady()) finish("x", "L’adversaire n’a pas rejoint la partie") }, 25000);
+      if (net) g.wd = setTimeout(() => { if (!g.over && !net.isReady()) finish("x", "Tous les joueurs ne sont pas arrivés") }, 25000);
     } catch (e) { console.error(e); finish("d", "Erreur du jeu : match nul") }
   }
 
@@ -1432,9 +1850,8 @@ Arena.page("arena", () => {
     if (!/^https:\/\//.test(url)) { $("#st").textContent = "Pas d’URL pour ce jeu : match nul"; return setTimeout(() => finish("d"), 1500) }
     const f = document.createElement("iframe");
     f.src = url; f.allow = "fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"; f.allowFullscreen = true; f.referrerPolicy = "no-referrer";
-    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-modals");   // pas de allow-top-navigation : l'iframe ne peut pas rediriger la page
-    /* bandeau incrusté par-dessus le jeu : code du match + pseudo + chrono. Il apparaît sur la capture d'écran
-       du joueur, ce qui la lie à CE match (une vieille capture ne passe pas). */
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-modals");   // pas de allow-top-navigation
+    /* bandeau incrusté : code du match + pseudo + chrono, visible sur la capture */
     const wrap = document.createElement("div"); wrap.className = "embwrap";
     const stamp = document.createElement("div"); stamp.id = "stamp"; stamp.className = "stamp"; stamp.textContent = stampText(A.g);
     wrap.append(f, stamp); box.append(wrap);
@@ -1445,7 +1862,7 @@ Arena.page("arena", () => {
   /* ---------- fin de partie ---------- */
   const stampText = g => `Match ${g.code} · ${A.name} · ⏳ ${mmss(g.t)}`;
 
-  /* capture réduite (1280 px max, JPEG) pour un envoi rapide ; repli sur le fichier d'origine */
+  /* capture réduite (1280 px max, JPEG) ; repli sur le fichier d'origine */
   async function shrink(file) {
     try {
       const bmp = await createImageBitmap(file), k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
@@ -1457,8 +1874,7 @@ Arena.page("arena", () => {
     return file;
   }
 
-  /* JEUX EXTERNES : le joueur ne déclare PAS de gagnant. Il envoie son score + une capture d'écran de son écran ;
-     l'admin voit les deux et décide. Aucun point n'est donné avant son jugement. */
+  /* JEUX EXTERNES : score + capture d'écran ; l'admin tranche. Aucun point avant son jugement. */
   function askScore() {
     const g = A.g; if (!g || g.over || g.dec) return; g.dec = 1;
     modal(`<h3>Fin de la partie</h3>
@@ -1489,9 +1905,18 @@ Arena.page("arena", () => {
     setTimeout(() => { if (!A.over) $("#ov").hidden = true; A.g = null; queue() }, 2800);
   }
 
+  /* k = 'w' | 'l' | 'd' | 'x' pour un duel ; pour un groupe k = uuid du vainqueur, 'd' ou 'x' */
   function finish(k, note) {
     const g = A.g; if (!g || g.over) return; g.over = 1;
-    cleanup(g); $("#box").innerHTML = ""; LIVE && LIVE.report(g, k);
+    cleanup(g); $("#box").innerHTML = "";
+    if (g.group) {
+      let win = k;
+      if (g.mapDuel) win = k == "w" ? LIVE.uid : k == "l" ? g.members.find(u => u != LIVE.uid) : k;   // jeu à 2 : on traduit en vainqueur
+      if (g.team && !["d", "x", "tA", "tB"].includes(win)) win = g.members.indexOf(win) < 2 ? "tA" : "tB";   // vainqueur individuel -> son équipe
+      LIVE.groupReport(g.mid, win);
+      const me = g.team ? (g.side < 2 ? "tA" : "tB") : LIVE.uid;
+      k = win == me ? "w" : win == "d" ? "d" : win == "x" ? "x" : "l";
+    } else LIVE && LIVE.report(g, k);
     A.streak = k == "w" ? A.streak + 1 : k == "l" ? 0 : A.streak; renderScore();
     if (k == "w" || (Arena.mod("disco") && k != "l" && k != "x")) confetti();
     const t = { w: ["Victoire !", "win"], l: ["Défaite", "lose"], d: ["Match nul", ""] }[k];
@@ -1509,8 +1934,27 @@ Arena.page("arena", () => {
   };
   $("#jn").onclick = () => { if (!active()) return; A.paused = false; sessionStorage.setItem("joined", "1"); queue() };
 
+  /* ---------- mode TV : projection sans connexion (lecture seule) ---------- */
+  async function tvResults() {
+    const { data } = await LIVE.sb.from("matches").select("*").eq("status", "done").order("settled_at", { ascending: false }).limit(8);
+    $("#tvres").innerHTML = (data || []).map(m => {
+      const w = m.winner == "p1" ? nameOf(m.p1) : m.winner == "p2" ? nameOf(m.p2) : m.winner == "tA" ? "Équipe A" : m.winner == "tB" ? "Équipe B" : m.winner == "d" ? "" : m.winner ? nameOf(m.winner) : "";
+      const game = (Arena.byId[m.game] || {}).name || "";
+      return `<li><span class="nm">${esc(game)}${game ? " · " : ""}${m.winner == "d" ? "🤝 Match nul" : "🏆 " + esc(w)}</span></li>`;
+    }).join("") || '<li class="mut">Pas encore de résultat</li>';
+  }
+  async function tvMain() {
+    document.body.classList.add("tv");
+    LIVE = Arena.startLive(); await Arena.loadGames();
+    $("#tvname").textContent = Arena.cfg.name || "Arène";
+    applyCfg();
+    const tick = async () => { await Promise.all([LIVE.sync(), LIVE.refresh()]); $("#tvname").textContent = Arena.cfg.name || "Arène"; await tvResults() };
+    setInterval(tick, 3000); tick(); onArenaChange();
+  }
+
   /* ---------- démarrage ---------- */
   (async function main() {
+    if (new URLSearchParams(location.search).has("tv")) return tvMain();
     const name = cleanName(ls.get("arena_name"));
     if (!name) return Arena.go("home");                          // pas de pseudo = retour à l'accueil
     A.name = name; $("#who").textContent = name;
@@ -1583,24 +2027,45 @@ Arena.page("admin", async () => {
     const { data } = await sb.storage.from("proofs").createSignedUrls(miss, 3600);
     (data || []).forEach(x => { if (x.signedUrl) proofUrls[x.path] = { url: x.signedUrl, exp: Date.now() + 3000e3 } });
   }
-  function playerBlock(p, rep) {
+  function playerBlock(p, rep, names) {
     let body;
     if (!rep) body = '<span class="mut">n’a encore rien envoyé</span>';
     else if (rep.result == "p") {
       const u = rep.proof && proofUrls[rep.proof];
       body = `Score : <b>${esc(rep.score)}</b>` + (u ? `<a href="${esc(u.url)}" target="_blank" rel="noopener"><img class="lv-img" src="${esc(u.url)}" alt="capture"></a>` : rep.proof ? '<div class="mut">capture indisponible</div>' : '<div class="mut">abandon</div>');
-    } else body = esc(RES[rep.result] || rep.result);
+    } else body = esc(RES[rep.result] || ("désigne : " + ((names || {})[rep.result] || "?")));
     return `<div class="lv-p"><b>${esc(p.name || "?")}</b><div>${body}</div></div>`;
   }
   function judgeCard(m) {
-    const reps = m.reports || [], r1 = reps.find(r => r.player == m.p1.id), r2 = reps.find(r => r.player == m.p2.id);
+    const reps = m.reports || [];
+    if (m.players) {                                   // partie de groupe : on désigne le vainqueur parmi les joueurs
+      const names = Object.fromEntries(m.players.map(p => [p.id, p.name]));
+      if (m.team) {                                    // équipes 2 contre 2 : on désigne l'équipe gagnante
+        const A = m.players.slice(0, 2).map(p => p.name).join(" & "), B = m.players.slice(2, 4).map(p => p.name).join(" & ");
+        const tn = { ...names, tA: "équipe " + A, tB: "équipe " + B };
+        const tg = m.status == "disputed" ? "⚠ désaccord" : reps.length + "/4 rapports";
+        return `<div class="lv need" data-m="${esc(m.id)}"><div class="row"><b>${gameLabel(m.game)} · 2 contre 2</b><span class="mut">${tg}</span></div>
+          <div class="lv-pl">${m.players.map(p => playerBlock(p, reps.find(r => r.player == p.id), tn)).join("")}</div>
+          <div class="adm-actions"><button data-j="tA">🏆 Équipe ${esc(A)}</button><button data-j="tB">🏆 Équipe ${esc(B)}</button><button class="g" data-j="d">🤝 Nul</button><button class="g" data-j="x">🚫 Annuler</button></div></div>`;
+      }
+      const tag = m.status == "disputed" ? "⚠ désaccord" : reps.length + "/" + m.players.length + " rapports";
+      return `<div class="lv need" data-m="${esc(m.id)}"><div class="row"><b>${gameLabel(m.game)} · ${m.players.length} joueurs</b><span class="mut">${tag}</span></div>
+        <div class="lv-pl">${m.players.map(p => playerBlock(p, reps.find(r => r.player == p.id), names)).join("")}</div>
+        <div class="adm-actions">${m.players.map(p => `<button data-j="${esc(p.id)}">🏆 ${esc(p.name)}</button>`).join("")}<button class="g" data-j="d">🤝 Nul</button><button class="g" data-j="x">🚫 Annuler</button></div></div>`;
+    }
+    const r1 = reps.find(r => r.player == m.p1.id), r2 = reps.find(r => r.player == m.p2.id);
     const tag = m.status == "disputed" ? "⚠ désaccord" : m.status == "review" ? (reps.length >= 2 ? "✅ 2 scores reçus" : "⏳ 1 score sur 2") : "❓ à confirmer";
-    return `<div class="lv need" data-m="${esc(m.id)}" data-p1="${esc(m.p1.name)}" data-p2="${esc(m.p2.name)}"><div class="row"><b>${gameLabel(m.game)}</b><span class="mut">${tag}</span></div>
+    return `<div class="lv need" data-m="${esc(m.id)}"><div class="row"><b>${gameLabel(m.game)}</b><span class="mut">${tag}</span></div>
       <div class="lv-pl">${playerBlock(m.p1, r1)}${playerBlock(m.p2, r2)}</div>
       <div class="adm-actions"><button data-j="p1">🏆 ${esc(m.p1.name)}</button><button data-j="p2">🏆 ${esc(m.p2.name)}</button><button class="g" data-j="d">🤝 Nul</button><button class="g" data-j="x">🚫 Annuler</button></div></div>`;
   }
-  const runLine = m => `<div class="lv-run" data-m="${esc(m.id)}" data-p1="${esc(m.p1.name)}" data-p2="${esc(m.p2.name)}"><span>${gameLabel(m.game)} · <b>${esc(m.p1.name)}</b> vs <b>${esc(m.p2.name)}</b> · ${mmss((Date.now() - Date.parse(m.created_at)) / 1e3)}</span><button class="g sm" data-j="x" title="Annuler ce match">🚫</button></div>`;
-  const doneLine = m => `<div class="lv-done">${m.status == "void" ? "🚫 annulé" : m.winner == "d" ? "🤝 nul" : "🏆 " + esc(m.winner == "p1" ? m.p1.name : m.p2.name) + " bat " + esc(m.winner == "p1" ? m.p2.name : m.p1.name)} · ${gameLabel(m.game)} · ${m.settled_by == "admin" ? "jugé par toi" : "validé auto"} <button class="g sm" data-rv="${esc(m.id)}" title="Annuler ce jugement">↩</button></div>`;
+  const matchNames = m => m.players ? m.players.map(p => p.name).join(" · ") : `${m.p1.name} vs ${m.p2.name}`;
+  const runLine = m => `<div class="lv-run" data-m="${esc(m.id)}"><span>${gameLabel(m.game)} · <b>${esc(matchNames(m))}</b> · ${mmss((Date.now() - Date.parse(m.created_at)) / 1e3)}</span><button class="g sm" data-j="x" title="Annuler ce match">🚫</button></div>`;
+  const doneLine = m => {
+    const w = m.winner == "d" ? "" : m.winner == "tA" ? "Équipe A" : m.winner == "tB" ? "Équipe B" : m.players ? ((m.players.find(p => p.id == m.winner) || {}).name || "?") : (m.winner == "p1" ? m.p1.name : m.p2 ? m.p2.name : "?");
+    const verdict = m.status == "void" ? "🚫 annulé" : m.winner == "d" ? "🤝 nul" : "🏆 " + esc(w) + (m.players ? "" : " bat " + esc(m.winner == "p1" ? m.p2.name : m.p1.name));
+    return `<div class="lv-done">${verdict} · ${gameLabel(m.game)} · ${m.settled_by == "admin" ? "jugé par toi" : "validé auto"} <button class="g sm" data-rv="${esc(m.id)}" title="Annuler ce jugement">↩</button></div>`;
+  };
 
   async function refreshLive() {
     if (liveBusy) return; liveBusy = 1;
@@ -1611,7 +2076,7 @@ Arena.page("admin", async () => {
       for (const m of data || []) {
         if (m.status == "done" || m.status == "void") { done.push(m); continue }
         const reps = m.reports || [], old = reps.length ? Math.min(...reps.map(r => Date.parse(r.at))) : 0;
-        const attention = m.status == "review" || m.status == "disputed" || (reps.some(r => r.result == "w" || r.result == "d") && now - old > 60000);
+        const attention = m.status == "review" || m.status == "disputed" || (m.players ? reps.length > 0 && now - old > 60000 : reps.some(r => r.result == "w" || r.result == "d") && now - old > 60000);
         (attention ? need : run).push(m);
       }
       await signProofs(need.flatMap(m => (m.reports || []).map(r => r.proof)));
@@ -1630,9 +2095,8 @@ Arena.page("admin", async () => {
     const rv = e.target.dataset.rv;
     if (rv) { if (!confirm("Annuler ce jugement et rejuger ?")) return; const r = await sb.rpc("admin_revert", { p_match: rv }); if (r.error) return flash(r.error.message, 1); lastHtml = ""; refreshLive(); return loadPlayers() }
     const b = e.target.closest("button[data-j]"); if (!b) return;
-    const c = b.closest("[data-m]"), j = b.dataset.j, names = { p1: c.dataset.p1, p2: c.dataset.p2 };
-    const label = j == "d" ? "match NUL" : j == "x" ? "ANNULER le match (aucun point)" : names[j] + " GAGNE";
-    if (!confirm("Valider : " + label + " ?\n" + c.dataset.p1 + " vs " + c.dataset.p2)) return;
+    const c = b.closest("[data-m]"), j = b.dataset.j, label = b.textContent.trim();
+    if (!confirm("Valider : " + label + " ?")) return;
     const { error } = await sb.rpc("admin_judge", { p_match: c.dataset.m, p_winner: j });
     if (error) return flash(error.message, 1);
     flash("Jugé : " + label); lastHtml = ""; refreshLive(); loadPlayers();
@@ -1660,7 +2124,7 @@ Arena.page("admin", async () => {
   };
   $("#anw").onclick = async () => {
     const minutes = clamp(+$("#adur").value || 30, 5, 240), btn = $("#anw");
-    const cfg = { id: Date.now(), name: $("#anm").value.trim().slice(0, 40), mods: picked(), theme: $("#ath").value, forced: $("#afo").value };
+    const cfg = { id: Date.now(), name: $("#anm").value.trim().slice(0, 40), mods: picked(), theme: $("#ath").value, forced: $("#afo").value, mode: $("#amode").value };
     btn.disabled = true;
     try {
       /* 1) remise à zéro : RPC si elle existe, sinon repli direct sur la table players */
@@ -1721,7 +2185,7 @@ Arena.page("admin", async () => {
   async function loadPlayers() {
     const { data, error } = await sb.from("players").select("*").order("score", { ascending: false });
     if (error) return $("#aply").textContent = error.message;
-    $("#aply").innerHTML = (data || []).map(p => `<div class="adm-ply"><span class="nm">${esc(p.pseudo)} <small>${p.score} pts</small></span><button class="g sm" data-r="${esc(p.id)}" title="Remettre à zéro">↺</button><button class="g sm" data-x="${esc(p.id)}" title="Supprimer">✕</button></div>`).join("") || '<p class="mut">Aucun joueur</p>';
+    $("#aply").innerHTML = (data || []).map(p => `<div class="adm-ply"><span class="nm"><a href="#" class="pl" data-h="${esc(p.id)}" data-n="${esc(p.pseudo)}">${Arena.avHtml(p.avatar)} ${esc(p.pseudo)}</a> <small>${p.score} pts</small></span><button class="g sm" data-r="${esc(p.id)}" title="Remettre à zéro">↺</button><button class="g sm" data-x="${esc(p.id)}" title="Supprimer">✕</button></div>`).join("") || '<p class="mut">Aucun joueur</p>';
   }
   $("#aply").onclick = async e => {
     const r = e.target.dataset.r, x = e.target.dataset.x; if (!r && !x) return;
@@ -1731,6 +2195,31 @@ Arena.page("admin", async () => {
     if (error) return flash(error.message, 1);
     if (!data || !data.length) return flash("Aucune ligne modifiée : droits manquants (voir supabase/admin_policies.sql)", 1);
     loadPlayers();
+  };
+
+  /* ---------- modale + historique d'un joueur (avec captures) ---------- */
+  const modal = h => { $("#ovc").innerHTML = h; $("#ov").hidden = false };
+  $("#aply").addEventListener("click", async e => {
+    const a = e.target.closest("[data-h]"); if (!a) return;
+    e.preventDefault();
+    modal(`<h3>${esc(a.dataset.n)}</h3><p class="mut">Chargement…</p><button id="hx">Fermer</button>`);
+    const { data, error } = await sb.rpc("player_history", { p_uid: a.dataset.h });
+    if (error) return modal(`<p class="err">${esc(error.message)}</p><button id="hx">Fermer</button>`);
+    const list = data || [], paths = list.map(x => x.me && x.me.proof).filter(Boolean), urls = {};
+    if (paths.length) { const sg = await sb.storage.from("proofs").createSignedUrls(paths, 3600); (sg.data || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl }) }
+    modal(`<h3>${esc(a.dataset.n)}</h3>${Arena.historyHtml(list, a.dataset.h, path => urls[path])}<button id="hx">Fermer</button>`);
+  });
+  $("#ovc").onclick = e => { if (e.target.id == "hx") $("#ov").hidden = true };
+
+  /* ---------- export des scores (CSV, séparateur ; pour Excel français) ---------- */
+  $("#acsv").onclick = async () => {
+    const { data, error } = await sb.from("players").select("*").order("score", { ascending: false });
+    if (error) return flash(error.message, 1);
+    const cols = ["pseudo", "score", "wins", "losses", "draws", "avatar"], q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const csv = "\ufeff" + [cols.join(";"), ...data.map(r => cols.map(c => q(r[c])).join(";"))].join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "arene-scores-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
 });
 
