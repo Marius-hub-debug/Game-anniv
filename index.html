@@ -350,7 +350,7 @@ a.pl{color:var(--fg);text-decoration:none;font-weight:600}
       <p class="mut" style="font-size:12px;margin:0">👁 teste le jeu dans une iframe (comme chez les joueurs) · URL https uniquement · vide = URL par défaut. Si la zone reste blanche ou affiche une erreur, le site refuse l’iframe : laisse-le désactivé.</p></section>
     <section class="card" id="pv" hidden><div class="row"><b id="pvn"></b><button class="g sm" id="pvx">Fermer</button></div>
       <iframe id="pvf" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock" referrerpolicy="no-referrer" style="width:100%;height:60vh;border:0;border-radius:10px;background:#000;margin-top:8px"></iframe></section>
-    <section class="card"><h2>Joueurs</h2><button class="g" id="acsv">⬇ Exporter les scores (CSV)</button><div id="aply"></div></section>
+    <section class="card"><h2>Joueurs</h2><div class="adm-actions" style="margin-bottom:8px"><button class="g" id="acl">🧹 Nettoyer l’arène</button><button class="g" id="adel">🗑 Supprimer tous les joueurs</button></div><button class="g" id="acsv">⬇ Exporter les scores (CSV)</button><div id="aply"></div></section>
   </div>
 </main>
 <div id="ov" hidden><div id="ovc"></div></div>
@@ -371,7 +371,7 @@ window.CFG = {
   EMB_SEC: 180,                        // durée d'une partie sur un jeu embarqué (secondes)
   PTS: { w: 3, l: -1, d: 1 },          // points : victoire / défaite / nul
   ADMIN_DOMAIN: "arene.app",           // pseudo admin "marius" -> marius@arene.app dans Supabase Auth
-  V: "6"                               // incrémente pour forcer le rechargement du cache (?v=)
+  V: "7"                               // incrémente pour forcer le rechargement du cache (?v=)
 };
 
 /* Utilitaires globaux (chargés avant tout le reste) */
@@ -1581,6 +1581,9 @@ Arena.startLive = () => {
     return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
   };
 
+  /* réinscrit le joueur courant */
+  L.login2 = () => sb.rpc("join_arena", { p_pseudo: cleanName(ls.get("arena_name")), p_avatar: (ls.get("arena_avatar") || "🙂").replace("photo", "🙂") }).then(L.refresh);
+
   L.setGame = (mid, gid) => { sb.rpc("set_match_game", { p_match: mid, p_game: gid }) };
 
   /* jeu externe : score + capture d'écran (obligatoire sauf abandon). Aucun point : c'est l'admin qui juge. */
@@ -1607,6 +1610,9 @@ Arena.startLive = () => {
       if (L.busy || !can()) return; L.busy = 1;
       try {
         const r = await sb.rpc(fn, args || {});                          // renvoie un match À MOI, non déclaré, ou null (= en attente)
+        if (r.error && /joueur_inconnu|matches_p\d_fkey/.test(r.error.message)) {   // supprimé par l'admin ou base réinitialisée
+          await L.login2(); L.busy = 0; return;
+        }
         info && info(r.error ? r.error.message : null);
         if (!r.error && r.data && can()) {
           const m = (await sb.from("matches").select("*").eq("id", r.data).single()).data;
@@ -2071,7 +2077,7 @@ Arena.page("admin", async () => {
     if (liveBusy) return; liveBusy = 1;
     try {
       const { data, error } = await sb.rpc("admin_overview");
-      if (error) { $("#live").innerHTML = `<p class="err">${esc(error.message)} — exécute supabase/patch_resultats.sql</p>`; return }
+      if (error) { $("#live").innerHTML = `<p class="err">${esc(error.message)} — exécute dans l’ordre supabase/patch_v5.sql puis patch_v6.sql</p>`; return }
       const now = Date.now(), need = [], run = [], done = [];
       for (const m of data || []) {
         if (m.status == "done" || m.status == "void") { done.push(m); continue }
@@ -2190,12 +2196,18 @@ Arena.page("admin", async () => {
   $("#aply").onclick = async e => {
     const r = e.target.dataset.r, x = e.target.dataset.x; if (!r && !x) return;
     if (x && !confirm("Supprimer ce joueur ?")) return;
-    const q = sb.from("players");
-    const { data, error } = await (r ? q.update({ score: 0, wins: 0, losses: 0, draws: 0 }).eq("id", r) : q.delete().eq("id", x)).select();
-    if (error) return flash(error.message, 1);
-    if (!data || !data.length) return flash("Aucune ligne modifiée : droits manquants (voir supabase/admin_policies.sql)", 1);
-    loadPlayers();
+    const { error } = await sb.rpc("admin_player", { p_uid: r || x, p_delete: !!x });
+    if (error) return flash(error.message + " — exécute patch_v7.sql", 1);
+    flash("Fait"); loadPlayers();
   };
+  const clean = async (players, question) => {
+    if (!confirm(question)) return;
+    const { error } = await sb.rpc("admin_clean", { p_players: players });
+    if (error) return flash(error.message + " — exécute patch_v7.sql", 1);
+    Arena.arenaEnd = 0; lastHtml = ""; flash("Nettoyé"); renderStatus(); refreshLive(); loadPlayers();
+  };
+  $("#acl").onclick = () => clean(false, "Arrêter l’arène, effacer les matchs et remettre les scores à zéro ?");
+  $("#adel").onclick = () => clean(true, "SUPPRIMER tous les joueurs, matchs et l’arène ?");
 
   /* ---------- modale + historique d'un joueur (avec captures) ---------- */
   const modal = h => { $("#ovc").innerHTML = h; $("#ov").hidden = false };
